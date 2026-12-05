@@ -183,7 +183,7 @@
   function anterior(p) { var i = etapaIdx(p.status); if (p.status === "producao" && !precisaArte(p)) return "novo"; return i > 0 ? ETAPAS[i - 1][0] : null; }
   function etapaCor(s) { for (var i = 0; i < ETAPAS.length; i++) if (ETAPAS[i][0] === s) return ETAPAS[i][2]; return "#6B7385"; }
   function etapaIdx(s) { for (var i = 0; i < ETAPAS.length; i++) if (ETAPAS[i][0] === s) return i; return 0; }
-  var st = { sessao: null, usuario: "", admin: false, pedidos: [], filtro: "ativos", busca: "", timer: null, modo: "quadro", selecao: {}, etapa: null, det: null, vendedoras: [] };
+  var st = { sessao: null, usuario: "", admin: false, pedidos: [], pdfs: {}, filtro: "ativos", busca: "", timer: null, modo: "quadro", selecao: {}, etapa: null, det: null, vendedoras: [] };
   (function () { var m = /[?&]etapa=([a-z]+)/.exec(location.search); if (m && ["novo","arte","producao","expedicao","entregue"].indexOf(m[1]) >= 0) st.etapa = m[1]; })();
   try { st.modo = localStorage.getItem("etiquetas:modo") || "quadro"; } catch (e) {}
   var $ = function (id) { return document.getElementById(id); };
@@ -422,11 +422,58 @@
   function carregar() {
     api("GET", "pedidos_etiquetas?select=*&order=criado_em.desc&limit=300").then(function (l) {
       st.pedidos = l;
+      return carregarPdfs().then(function () { return l; }, function () { return l; });
+    }).then(function (l) {
       var f = document.activeElement;
       if (f && f.hasAttribute && (f.hasAttribute("data-data") || f.hasAttribute("data-pag"))) return; // não atropela quem está preenchendo
       render();
     },
       function (er) { $("lista").innerHTML = '<div class="vazio">Não consegui carregar os pedidos (' + esc(er.message) + ').</div>'; });
+  }
+  // ---- PDFs das etiquetas (gerados no servidor para itens de tema pronto) ----
+  function carregarPdfs() {
+    return api("GET", "etiquetas_pdfs?select=pedido_id,item,status,caminho,aviso").then(function (rows) {
+      var m = {};
+      rows.forEach(function (r) { (m[r.pedido_id] = m[r.pedido_id] || {})[r.item] = r; });
+      st.pdfs = m;
+    });
+  }
+  function pdfDe(p, k) { return (st.pdfs[p.id] || {})[k] || null; }
+  function rotuloPdf(p, k, i) {
+    var r = pdfDe(p, k);
+    if (i.acombinar || i.tema === "__perso") return "";
+    if (!r) return '<button class="cp" type="button" data-gerar>gerar PDF</button>';
+    if (r.status === "ok") return '<button class="btn sm p" type="button" data-pdf="' + k + '">Baixar PDF</button>' + (r.aviso ? ' <span class="mut">' + esc(r.aviso) + "</span>" : "");
+    if (r.status === "sem_fonte" || r.status === "sem_molde") return '<span class="av">PDF manual: ' + (r.status === "sem_fonte" ? "falta a fonte do tema" : "tema sem molde") + "</span>";
+    if (r.status === "erro") return '<span class="av">erro ao gerar o PDF</span> <button class="cp" type="button" data-gerar>tentar de novo</button>';
+    return "";
+  }
+  function botoesPdf(p) {
+    var bts = (p.itens || []).map(function (i, k) {
+      var r = pdfDe(p, k);
+      if (!r || r.status !== "ok") return "";
+      var rot = (p.itens.length > 1 ? "PDF " + (k + 1) : "PDF");
+      return '<button class="mv" type="button" data-pdf="' + k + '" title="' + esc(i.temaNome + " · " + i.nome) + '">' + esc(rot) + "</button>";
+    }).join("");
+    return bts;
+  }
+  function baixarPdf(p, k, bt) {
+    var r = pdfDe(p, k); if (!r || !r.caminho) return;
+    var nomeArq = r.caminho.split("/").pop();
+    if (bt) { bt.disabled = true; bt.textContent = "baixando…"; }
+    token().then(function (t) {
+      return fetch(SUPABASE_URL + "/storage/v1/object/etiquetas-pdf/" + r.caminho.split("/").map(encodeURIComponent).join("/"), { headers: { apikey: KEY, Authorization: "Bearer " + t } });
+    }).then(function (res) { if (!res.ok) throw new Error("Erro " + res.status); return res.blob(); }).then(function (b) {
+      var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = nomeArq; document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+    }).catch(function (er) { alert("Não consegui baixar o PDF (" + er.message + ")."); }).then(function () { render(); });
+  }
+  function gerarPdf(p, bt) {
+    if (bt) { bt.disabled = true; bt.textContent = "gerando…"; }
+    token().then(function (t) {
+      return fetch(SUPABASE_URL + "/functions/v1/etiqueta-gerar", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + t, "Content-Type": "application/json" }, body: JSON.stringify({ id: p.id, forcar: true }) });
+    }).then(function (res) { if (!res.ok) throw new Error("Erro " + res.status); return carregarPdfs(); })
+      .catch(function (er) { alert("Não consegui gerar o PDF (" + er.message + ")."); }).then(function () { render(); });
   }
   function visiveis() {
     var q = st.busca.trim().toLowerCase();
@@ -595,11 +642,11 @@
       '<button class="btn sm" type="button" data-lote-limpa>Limpar</button>';
   }
   function itensHtml(p) {
-    return (p.itens || []).map(function (i) {
+    return (p.itens || []).map(function (i, k) {
       var im = imgSeg(i.foto);
       return '<div class="it">' + (im ? '<img src="' + esc(im) + '" alt="" loading="lazy">' : "") + "<div><b>" + esc(i.qtd) + "× " + esc(i.modeloNome) + " · " + esc(i.temaNome) + "</b><span>" + esc(i.etiquetas) + " etiquetas · " + (i.acombinar ? "<b>valor a combinar</b>" : brl(i.preco) + " cada") +
         (i.descricao ? "<br><b>Tema personalizado:</b> " + esc(i.descricao) : "") +
-        (i.nome ? "<br>Nome: <b>" + esc(i.nome) + "</b>" : "") + (i.serie ? " · Série: <b>" + esc(i.serie) + "</b>" : "") + (i.obs ? "<br>Obs: " + esc(i.obs) : "") + "</span></div></div>";
+        (i.nome ? "<br>Nome: <b>" + esc(i.nome) + "</b>" : "") + (i.serie ? " · Série: <b>" + esc(i.serie) + "</b>" : "") + (i.obs ? "<br>Obs: " + esc(i.obs) : "") + (rotuloPdf(p, k, i) ? '<br><span class="pdf-it">' + rotuloPdf(p, k, i) + "</span>" : "") + "</span></div></div>";
     }).join("");
   }
   function cartao(p) {
@@ -610,6 +657,7 @@
     if (pro) pes += '<button class="mv forte" type="button" data-mv="' + esc(pro) + '">' + esc(etapaNome(pro)) + " ›</button>";
     pes += '<button class="mv" type="button" data-det>Mais informações</button>';
     pes += '<button class="mv" type="button" data-png>Via</button>';
+    pes += botoesPdf(p);
     if (st.admin) pes += '<button class="mv apaga" type="button" data-del title="Apagar o pedido">Excluir</button>';
     return '<div class="cartao' + (p.devolvido ? " volta" : "") + (st.selecao[p.id] ? " marcado" : "") + '" draggable="true" data-id="' + esc(p.id) + '">' +
       '<div class="c1"><label class="sel"><input type="checkbox" data-sel' + (st.selecao[p.id] ? " checked" : "") + '></label><span class="cd">' + esc(p.codigo) + '</span><span class="vl">' + totalTxt(p) + "</span></div>" +
@@ -645,6 +693,7 @@
       (p.devolvido && p.motivo_devolucao ? '<span class="av">voltou: ' + esc(p.motivo_devolucao) + "</span>" : "") + "</div>" +
       '<button class="btn sm" type="button" data-det>Mais informações</button>' +
       '<button class="btn sm" type="button" data-png>Via</button>' +
+      botoesPdf(p).replace(/class="mv"/g, 'class="btn sm p"') +
       (st.admin ? '<button class="btn sm apaga" type="button" data-del>Excluir</button>' : "") +
       (pro ? '<button class="btn p grande" type="button" data-mv="' + esc(pro) + '">' + esc(etapaNome(pro)) + " ›</button>" : "") + "</div>";
   }
@@ -757,6 +806,10 @@
     if (e.target.closest("[data-imp]")) return imprimirVias([p]);
     if (e.target.closest("[data-desimp]")) return desmarcarImpressa(p);
     if (e.target.closest("[data-png]")) return baixarPng(p);
+    var bp = e.target.closest("[data-pdf]");
+    if (bp) return baixarPdf(p, Number(bp.getAttribute("data-pdf")), bp);
+    var bg = e.target.closest("[data-gerar]");
+    if (bg) return gerarPdf(p, bg);
   });
   document.addEventListener("change", function (e) {
     var cx = e.target.closest(".det-cx, .ped, .cartao, .linha-ped"); if (!cx) return;
