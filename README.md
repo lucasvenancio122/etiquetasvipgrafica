@@ -26,3 +26,10 @@ O quadro completo continua em `pedidos.html`.
 
 ### Excluir pedido
 Só administrador (role `admin` no cadastro de usuários) vê o botão **Excluir**, no cartão do quadro e na tela de cada etapa. Pede duas confirmações e apaga de vez — não tem como recuperar. A regra está no banco (`pedidos_etq_admin_delete` usando `vip_eh_admin()`), então quem não é admin não apaga nem por fora da tela.
+
+## PDF das etiquetas (tema pronto)
+Quando o pedido tem item de **tema pronto**, a função `etiqueta-gerar` do Supabase gera o PDF da etiqueta com o nome e a série do cliente, já em curvas (abre no CorelDRAW sem precisar da fonte), só com os tamanhos daquela cartela (A3-1: 4 tamanhos; A3-2: 4×1 + 6×4; A4: 4×1).
+- O botão **Baixar PDF** aparece em cada item (e como "PDF" no cartão e na tela da Produção).
+- Se o nome ou a série mudar, o PDF é refeito. O botão "gerar PDF" / "tentar de novo" chama a função na hora.
+- Itens de tema personalizado ("a combinar") continuam com a Arte.
+- Moldes, áreas e fontes ficam no bucket privado `etiquetas-moldes`; os PDFs no bucket `etiquetas-pdf`; o registro na tabela `etiquetas_pdfs`.
