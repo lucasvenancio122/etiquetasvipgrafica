@@ -183,7 +183,7 @@
   function anterior(p) { var i = etapaIdx(p.status); if (p.status === "producao" && !precisaArte(p)) return "novo"; return i > 0 ? ETAPAS[i - 1][0] : null; }
   function etapaCor(s) { for (var i = 0; i < ETAPAS.length; i++) if (ETAPAS[i][0] === s) return ETAPAS[i][2]; return "#6B7385"; }
   function etapaIdx(s) { for (var i = 0; i < ETAPAS.length; i++) if (ETAPAS[i][0] === s) return i; return 0; }
-  var st = { sessao: null, usuario: "", admin: false, pedidos: [], pdfs: {}, filtro: "ativos", busca: "", timer: null, modo: "quadro", selecao: {}, etapa: null, det: null, vendedoras: [] };
+  var st = { sessao: null, usuario: "", admin: false, pedidos: [], pdfs: {}, filtro: "ativos", busca: "", timer: null, modo: "quadro", selecao: {}, etapa: null, det: null, vendedoras: [], total: null };
   (function () { var m = /[?&]etapa=([a-z]+)/.exec(location.search); if (m && ["novo","arte","producao","expedicao","entregue"].indexOf(m[1]) >= 0) st.etapa = m[1]; })();
   try { st.modo = localStorage.getItem("etiquetas:modo") || "quadro"; } catch (e) {}
   var $ = function (id) { return document.getElementById(id); };
@@ -420,6 +420,7 @@
     }, function () { alert("Não consegui apagar. Só administrador pode excluir pedido."); });
   }
   function carregar() {
+    carregarTotal();
     api("GET", "pedidos_etiquetas?select=*&order=criado_em.desc&limit=300").then(function (l) {
       st.pedidos = l;
       return carregarPdfs().then(function () { return l; }, function () { return l; });
@@ -703,14 +704,25 @@
       (dela.length > 1 ? '<button class="btn sm" type="button" id="marcaTodos" style="margin-left:auto">Marcar todos</button>' : "") + "</div>" +
       (dela.length ? dela.map(linhaPed).join("") : '<div class="vazio">Nenhum pedido em ' + esc(etapaNome(st.etapa)) + " agora.</div>");
   }
-  function totalCanto(l) {
-    var alvo = st.etapa ? l.filter(function (p) { return p.status === st.etapa; }) : l.filter(function (p) { return p.status !== "entregue"; });
-    var c = conta(alvo);
-    $("totalTopo").textContent = c.cartelas ? nmr(c.cartelas) + (c.cartelas === 1 ? " cartela" : " cartelas") : "";
+  // Total acumulado: conta TODOS os pedidos, entregues incluídos, e não
+  // muda com busca, filtro ou tela de etapa. Vem do banco pra não parar
+  // de somar quando passar do limite de pedidos carregados aqui.
+  function totalCanto() {
+    var c = st.total || conta(st.pedidos.filter(function (p) { return p.status !== "cancelado"; }));
+    var el = $("totalTopo");
+    el.textContent = c.cartelas ? nmr(c.cartelas) + (c.cartelas === 1 ? " cartela" : " cartelas") : "";
+    el.title = c.cartelas ? "Total de cartelas de todos os pedidos, entregues incluídos" : "";
+  }
+  function carregarTotal() {
+    return token().then(function (t) {
+      return fetch(SUPABASE_URL + "/rest/v1/rpc/pedidos_etq_total", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + t, "Content-Type": "application/json" }, body: "{}" });
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (x) {
+      if (x && typeof x.cartelas === "number") { st.total = x; totalCanto(); }
+    }, function () {});
   }
   function render() {
     var l = visiveis();
-    totalCanto(l);
+    totalCanto();
     botaoImprimir();
     if (st.det) desenhaDet();
     if (st.etapa) { document.body.classList.remove("quadro-on"); renderEtapa(l); return barraLote(); }
