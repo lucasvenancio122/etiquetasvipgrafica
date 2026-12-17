@@ -142,7 +142,7 @@ def garrafa_img(nome_img, cor, alt):
     C = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(C)
     cx = W // 2
     corpo_top = int(H * 0.25)
-    corpo = clareia(cor, 0.45)
+    corpo = (128, 134, 146)   # cinza neutro: a cor da garrafa depende do estoque
     # alça da tampa
     d.rounded_rectangle((cx - larg * 0.22, 0, cx + larg * 0.22, H * 0.12), radius=int(larg * 0.12), outline=corpo + (255,), width=int(larg * 0.08))
     d.rounded_rectangle((cx - larg * 0.34, H * 0.08, cx + larg * 0.34, H * 0.20), radius=int(larg * 0.06), fill=corpo + (255,))
@@ -174,6 +174,15 @@ KITS = {
     "kit-completo": ("a3-1", ["toalhinha", "caneca", "chaveiro"]),
     "kit-garrafa": ("a3-2", ["toalhinha", "garrafa", "chaveiro"]),
 }
+
+def selo(C, txt, cx, cy):
+    from PIL import ImageFont
+    f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", int(TAM * S * 0.034))
+    d = ImageDraw.Draw(C); x0, y0, x1, y1 = d.textbbox((0, 0), txt, font=f)
+    w, h = x1 - x0, y1 - y0; px, py = h * 0.9, h * 0.55
+    box = (cx - w / 2 - px, cy - h / 2 - py, cx + w / 2 + px, cy + h / 2 + py)
+    d.rounded_rectangle(box, radius=(h + 2 * py) / 2, fill=(16, 28, 63, 235))
+    d.text((cx - w / 2 - x0, cy - h / 2 - y0), txt, font=f, fill=(255, 255, 255, 255))
 
 def cola(canvas, obj, x, y, sh=True, blur=14, off=(8, 12)):
     x, y = int(x), int(y)
@@ -209,6 +218,7 @@ def previa(t, arq_tema, kit, pecas, fundo_cor):
     if "garrafa" in itens:
         G = garrafa_img(pecas["garrafa"], pecas["cor"], int(N * 0.56))
         cola(C, G, N * 0.40, N * 0.40, blur=16)
+        selo(C, "Cor da garrafa conforme estoque", N * 0.50, N * 0.955)
     if "chaveiro" in itens:
         larg = int(N * (0.26 if so_chaveiro else 0.15))
         K = chaveiro_img(pecas["chaveiro_face"], larg)
@@ -240,7 +250,7 @@ if __name__ == "__main__":
         arq = glob.glob(f"{REPO}/temas/{t}-*.jpg")[0]
         pecas = pecas_do_tema(t)
         fundo = clareia(pecas["cor"], 0.88)
-        for kit in KITS:
+        for kit in [k for k in KITS if not os.environ.get("SO_KIT") or k == os.environ["SO_KIT"]]:
             os.makedirs(f"{REPO}/temas/{kit}", exist_ok=True)
             im = previa(t, arq, kit, pecas, fundo)
             im.save(f"{REPO}/temas/{kit}/{os.path.basename(arq)}", quality=84, progressive=True)

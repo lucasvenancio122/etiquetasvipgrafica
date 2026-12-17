@@ -116,6 +116,8 @@
   details.tam .nota-tam { font-size: 12px; color: var(--grey); padding: 0 12px 12px; margin: 0; }
   .modelo .btn { margin-top: auto; }
   .barra .info .pr { color: var(--brand); }
+  .aviso-cor { display: flex; gap: 8px; align-items: flex-start; background: #FFF4D6; border: 1px solid #F2C46D; color: #5a4400; border-radius: 10px; padding: 9px 11px; font-size: 13px; font-weight: 600; line-height: 1.35; margin: 0 0 12px; }
+  .aviso-cor b { color: #3b2f00; }
   .preco-linha { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
   .preco { font-size: 24px; font-weight: 800; }
   .preco small { font-size: 12.5px; font-weight: 600; color: var(--grey); }
@@ -271,11 +273,11 @@
     { id: "kit-chaveiro", cartela: "a3-1", img: "kits/kit-chaveiro.jpg", nome: "Kit Chaveiro", preco: 25, extras: ["Chaveiro acrílico"] },
     { id: "kit-toalhinha-caneca", cartela: "a3-2", img: "kits/kit-toalhinha-caneca.jpg", nome: "Kit Toalhinha e Caneca", preco: 49, extras: ["Toalhinha", "Caneca de polímero"] },
     { id: "kit-completo", cartela: "a3-1", img: "kits/kit-completo.jpg", nome: "Kit Completo", preco: 56, extras: ["Toalhinha", "Caneca de polímero", "Chaveiro acrílico"] },
-    { id: "kit-garrafa", cartela: "a3-2", img: "kits/kit-garrafa.jpg", nome: "Kit Garrafa", preco: 92, extras: ["Toalhinha", "Garrafa térmica 400 ml", "Chaveiro acrílico"] }
+    { id: "kit-garrafa", cartela: "a3-2", img: "kits/kit-garrafa.jpg", nome: "Kit Garrafa", preco: 92, extras: ["Toalhinha", "Garrafa térmica 400 ml", "Chaveiro acrílico"], garrafa: true }
   ];
   KITS.forEach(function (k) { var c = null; MODELOS.forEach(function (m) { if (m.id === k.cartela) c = m; }); k.kit = true; k.cartelaNome = c.nome; k.tamanhos = c.tamanhos; k.total = c.total; k.itens = c.itens; });
 
-  var estado = { loja: {}, etq: { temas: [], precos: {} }, passo: 1, modelo: null, tema: null, cat: "Todos", busca: "", pedido: [], qtd: 1, nome: "", serie: "", cliente: "", fone: "", cpf: "", codigo: "", obs: "", perso: "" };
+  var estado = { loja: {}, etq: { temas: [], precos: {} }, passo: 1, modelo: null, tema: null, cat: "Todos", busca: "", pedido: [], qtd: 1, nome: "", serie: "", cliente: "", fone: "", cpf: "", codigo: "", obs: "", perso: "", corGarrafa: "" };
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function urlSegura(u) {
@@ -376,10 +378,13 @@
       return '<div class="lin"><div class="zona"><div class="forma' + (it.redonda ? " redonda" : "") + '" style="--c:' + it.c + ";--w:" + it.w + ";--ar:" + it.ar + '"></div></div><div class="txt"><b>' + esc(it.tam) + " · " + it.qtd + " unidades</b><span>" + esc(it.uso) + "</span></div></div>";
     }).join("");
   }
+  function avisoCor(m) {
+    return m && m.garrafa ? '<div class="aviso-cor"><span>🎨</span><span><b>Cor da garrafa conforme estoque.</b> Você diz a cor que prefere e a gente confirma pelo WhatsApp antes de produzir.</span></div>' : "";
+  }
   function cartaoModelo(m) {
     var un = m.kit ? "kit" : "cartela";
     var sub = m.kit ? (m.extras.length + 1) + " itens · mesmo nome e tema" : m.total + " etiquetas · " + m.tamanhos + (m.tamanhos === 1 ? " tamanho" : " tamanhos");
-    var det = m.kit ? compHtml(m)
+    var det = m.kit ? compHtml(m) + avisoCor(m)
       : '<details class="tam"><summary>Ver tamanhos e quantidades</summary><div class="diag">' + diagHtml(m) + '</div><p class="nota-tam">Os tamanhos e quantidades da cartela são fixos.</p></details>';
     return '<article class="modelo' + (estado.modelo === m.id ? " sel" : "") + '"><div class="cab"><div><h3>' + esc(m.nome) + '</h3><div class="res">' + esc(sub) + '</div></div>' +
       '<div class="tag-preco">' + brl(precoDe(m)) + "<small>cada " + un + "</small></div></div>" +
@@ -445,6 +450,8 @@
       '<label class="f">Quantidade de ' + unidade(m, 2) + '<br><span class="qtd"><button type="button" id="menos" aria-label="Menos">−</button><span id="qv">' + estado.qtd + '</span><button type="button" id="mais" aria-label="Mais">+</button></span></label>' +
       '<div class="dois"><label class="f">' + (m.kit ? "Nome (vai em todos os itens do kit)" : "Nome nas etiquetas") + ' *<input type="text" id="fNome" maxlength="60" placeholder="Ex: Maria Clara" value="' + esc(estado.nome) + '"></label>' +
       '<label class="f">Série / turma (opcional)<input type="text" id="fSerie" maxlength="40" placeholder="Ex: Maternal 1" value="' + esc(estado.serie) + '"></label></div>' +
+      (m.garrafa ? '<label class="f">Cor preferida da garrafa (opcional)<input type="text" id="fCorG" maxlength="40" placeholder="Ex: lilás, rosa, azul…" value="' + esc(estado.corGarrafa) + '"></label>' +
+        '<div class="aviso-cor" style="margin-top:8px"><span>🎨</span><span>A cor depende do <b>estoque</b>. Confirmamos com você pelo WhatsApp antes de produzir.</span></div>' : "") +
       '<label class="f">Observação (opcional)<textarea id="fObs" rows="2" maxlength="300" placeholder="Turma, escola, algum detalhe…">' + esc(estado.obs) + "</textarea></label>" +
       '<div class="acoes"><button class="btn sec" type="button" id="addOutro">+ Adicionar à lista e escolher outra cartela ou kit</button></div></div>' +
       '<div class="caixa"><b style="font-size:16px">Seu pedido</b><div class="lista-ped" id="listaPed" style="margin-top:10px"></div><div class="total" id="totalBox"></div>' +
@@ -456,7 +463,7 @@
       '<div class="acoes"><button class="btn wa" type="button" id="enviar">Enviar pedido</button></div></div></div>';
     renderPassos(); renderLista(); window.scrollTo({ top: 0 });
   }
-  function itemAtual() { return { modelo: estado.modelo, tema: estado.tema, qtd: estado.qtd, nome: estado.nome.trim(), serie: estado.serie.trim(), obs: estado.obs.trim(), perso: estado.tema === PERSO.id ? estado.perso.trim() : "" }; }
+  function itemAtual() { return { modelo: estado.modelo, tema: estado.tema, qtd: estado.qtd, nome: estado.nome.trim(), serie: estado.serie.trim(), obs: estado.obs.trim(), perso: estado.tema === PERSO.id ? estado.perso.trim() : "", corGarrafa: (modeloPor(estado.modelo) || {}).garrafa ? estado.corGarrafa.trim() : "" }; }
   function listaCompleta() { return estado.pedido.concat([itemAtual()]); }
   function renderLista() {
     var l = listaCompleta();
@@ -481,6 +488,7 @@
       linhas.push("   Tema: " + t.nome + (ehPerso(i) && i.perso ? " — " + i.perso : ""));
       if (i.nome) linhas.push("   Nome: " + i.nome);
       if (i.serie) linhas.push("   Série: " + i.serie);
+      if (m.garrafa) linhas.push("   Cor da garrafa: " + (i.corGarrafa ? i.corGarrafa + " (confirmar no estoque)" : "a combinar conforme estoque"));
       if (i.obs) linhas.push("   Obs: " + i.obs);
     });
     linhas.push("", (perso && s === 0 ? "*Total: a combinar*" : "*Total: " + brl(s) + "*" + (perso ? " + tema personalizado (a combinar)" : "")), "", "Pedido *" + codigoPedido() + "* — pode confirmar para mim, por favor? 🙂");
@@ -500,6 +508,7 @@
       var m = modeloPor(i.modelo), t = temaPor(i.tema); if (!m || !t) return;
       var pr = precoItem(i); if (pr != null) total += pr * i.qtd;
       var kit = m.kit ? { kit: m.id, kitNome: m.nome, extras: m.extras.slice() } : {};
+      if (m.garrafa) kit.corGarrafa = (i.corGarrafa || "").slice(0, 40) || "conforme estoque";
       itens.push(Object.assign({ modelo: m.kit ? m.cartela : m.id, modeloNome: m.kit ? m.nome + " · " + m.cartelaNome : m.nome, etiquetas: m.total, tamanhos: m.tamanhos, preco: pr == null ? 0 : pr, acombinar: pr == null, qtd: i.qtd, tema: t.id, temaNome: t.nome, descricao: ehPerso(i) ? i.perso : "", foto: ehPerso(i) ? "" : (fotoDe(t, m.id) || ""), nome: i.nome, serie: i.serie, obs: i.obs }, kit));
     });
     return { itens: itens, total: Math.round(total * 100) / 100 };
@@ -571,10 +580,10 @@
     if (t.id === "vTema") return viewTemas();
     if (t.id === "mais") { estado.qtd = Math.min(50, estado.qtd + 1); $("qv").textContent = estado.qtd; return renderLista(); }
     if (t.id === "menos") { estado.qtd = Math.max(1, estado.qtd - 1); $("qv").textContent = estado.qtd; return renderLista(); }
-    if (t.id === "addOutro") { if (!estado.nome.trim()) return pedeNome(); if (faltaDescricao()) return pedeDesc(); estado.pedido.push(itemAtual()); lsSet(LS, estado.pedido); estado.tema = null; estado.modelo = null; estado.qtd = 1; estado.obs = ""; estado.perso = ""; toast("Adicionado ao seu pedido."); return viewModelos(); }
+    if (t.id === "addOutro") { if (!estado.nome.trim()) return pedeNome(); if (faltaDescricao()) return pedeDesc(); estado.pedido.push(itemAtual()); lsSet(LS, estado.pedido); estado.tema = null; estado.modelo = null; estado.qtd = 1; estado.obs = ""; estado.perso = ""; estado.corGarrafa = ""; toast("Adicionado ao seu pedido."); return viewModelos(); }
     if (t.id === "enviar") return enviar();
     if (t.id === "abrirPedido") {
-      if (!(estado.modelo && estado.tema) && estado.pedido.length) { var u = estado.pedido.pop(); estado.modelo = u.modelo; estado.tema = u.tema; estado.qtd = u.qtd; estado.nome = u.nome; estado.serie = u.serie || ""; estado.obs = u.obs; estado.perso = u.perso || ""; lsSet(LS, estado.pedido); }
+      if (!(estado.modelo && estado.tema) && estado.pedido.length) { var u = estado.pedido.pop(); estado.modelo = u.modelo; estado.tema = u.tema; estado.qtd = u.qtd; estado.nome = u.nome; estado.serie = u.serie || ""; estado.obs = u.obs; estado.perso = u.perso || ""; estado.corGarrafa = u.corGarrafa || ""; lsSet(LS, estado.pedido); }
       return viewFinal();
     }
   });
@@ -593,6 +602,7 @@
     if (e.target.id === "fFone") { estado.fone = e.target.value; e.target.style.borderColor = ""; return; }
     if (e.target.id === "fPerso") { estado.perso = e.target.value; e.target.style.borderColor = ""; return renderLista(); }
     if (e.target.id === "fObs") { estado.obs = e.target.value; }
+    if (e.target.id === "fCorG") { estado.corGarrafa = e.target.value; }
   });
 
   // ---------- início ----------
