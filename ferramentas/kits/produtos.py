@@ -20,7 +20,8 @@ class Tema:
         self.info = json.load(open(f"{d}/info.json"))
         self.mod = json.load(open(f"moldes/tema-{t}/modelo.json"))
         self.fundo = np.asarray(Image.open(f"{d}/fundo.png").convert("RGB"))
-        self.pers = np.asarray(Image.open(f"{d}/pers.png").convert("RGBA"))
+        tudo = np.asarray(Image.open(f"{d}/tudo.png").convert("RGB"))
+        self.pers = np.dstack([tudo, np.full(tudo.shape[:2], 255, np.uint8)])   # arte completa; o recorte vem da diferença com o fundo
         self.fonte = json.load(open(f"moldes/fontes/{self.mod['fonte']}.json"))
         self.estilos = estilos(t, self.mod)
 
