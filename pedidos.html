@@ -202,7 +202,10 @@
     return (curto ? "" : nmr(c.pedidos) + (c.pedidos === 1 ? " pedido · " : " pedidos · ")) +
       nmr(c.cartelas) + (c.cartelas === 1 ? " cartela" : " cartelas");
   }
-  function precisaArte(p) { return (p.itens || []).some(function (i) { return i.acombinar === true || (i.descricao || "").length > 1; }); }
+  function precisaArte(p) { return (p.itens || []).some(function (i) { return i.acombinar === true || (i.descricao || "").length > 1 || temKit(i); }); }
+  // kit: além da cartela, tem itens (toalhinha, caneca, chaveiro, garrafa) que a Arte monta
+  function temKit(i) { return !!(i && i.kit && Array.isArray(i.extras) && i.extras.length); }
+  function motivoArte(p) { var it = p.itens || [], perso = it.some(function (i) { return i.acombinar === true || (i.descricao || "").length > 1; }), kit = it.some(temKit); return (perso ? "tema personalizado" : "") + (perso && kit ? " + " : "") + (kit ? "kit (arte dos itens do kit)" : ""); }
   function proxima(p) { var i = etapaIdx(p.status); if (p.status === "novo" && !precisaArte(p)) return "producao"; return i < ETAPAS.length - 1 ? ETAPAS[i + 1][0] : null; }
   function anterior(p) { var i = etapaIdx(p.status); if (p.status === "producao" && !precisaArte(p)) return "novo"; return i > 0 ? ETAPAS[i - 1][0] : null; }
   function etapaCor(s) { for (var i = 0; i < ETAPAS.length; i++) if (ETAPAS[i][0] === s) return ETAPAS[i][2]; return "#6B7385"; }
@@ -709,14 +712,14 @@
   function itensHtml(p) {
     return (p.itens || []).map(function (i, k) {
       var im = imgSeg(i.foto);
-      return '<div class="it">' + (im ? '<img src="' + esc(im) + '" alt="" loading="lazy">' : "") + "<div><b>" + esc(i.qtd) + "× " + esc(i.modeloNome) + " · " + esc(i.temaNome) + "</b><span>" + esc(i.etiquetas) + " etiquetas · " + (i.acombinar ? "<b>valor a combinar</b>" : brl(i.preco) + " cada") +
+      return '<div class="it">' + (im ? '<img src="' + esc(im) + '" alt="" loading="lazy">' : "") + "<div><b>" + esc(i.qtd) + "× " + esc(i.modeloNome) + " · " + esc(i.temaNome) + "</b><span>" + esc(i.etiquetas) + " etiquetas" + (temKit(i) ? " + <b>" + esc(i.extras.join(" + ")) + "</b>" : "") + " · " + (i.acombinar ? "<b>valor a combinar</b>" : brl(i.preco) + " cada") +
         (i.descricao ? "<br><b>Tema personalizado:</b> " + esc(i.descricao) : "") +
         (i.nome ? "<br>Nome: <b>" + esc(i.nome) + "</b>" : "") + (i.serie ? " · Série: <b>" + esc(i.serie) + "</b>" : "") + (i.obs ? "<br>Obs: " + esc(i.obs) : "") + (rotuloPdf(p, k, i) ? '<br><span class="pdf-it">' + rotuloPdf(p, k, i) + "</span>" : "") + "</span></div></div>";
     }).join("");
   }
   function cartao(p) {
     var it = (p.itens || []), i0 = it[0] || {}, im = imgSeg(i0.foto);
-    var cart = String(i0.modelo || "").toUpperCase() || i0.modeloNome || "";
+    var cart = (temKit(i0) ? (i0.kitNome || "Kit") + " · " : "") + (String(i0.modelo || "").toUpperCase() || i0.modeloNome || "");
     var resumo = (i0.temaNome || "") + " · " + cart + (Number(i0.qtd) > 1 ? " ×" + i0.qtd : "") + (it.length > 1 ? " · +" + (it.length - 1) + (it.length > 2 ? " itens" : " item") : "");
     var th = im ? '<img class="th" src="' + esc(im) + '" alt="" loading="lazy" draggable="false">' : '<span class="th" aria-hidden="true">' + esc(String(i0.temaNome || "?").slice(0, 2).toUpperCase()) + "</span>";
     var ics = (precisaArte(p) ? ico("arte") : "") + (p.status !== "entregue" && p.pagamento !== "pago" ? ico("pagar") : "") + (jaImpressa(p) ? ico("impressa") : "") + (p.devolvido ? ico("voltou") : "");
@@ -749,7 +752,7 @@
       '<div class="info"><div class="cd">' + esc(p.codigo) + ' · <span class="cn">' + esc(p.cliente) + "</span></div>" +
       '<div class="ci">' + esc(resumo) + ((p.status === "expedicao" || p.status === "entregue") && p.cpf ? " · CPF " + esc(cpfBr(p.cpf)) : "") + "</div>" +
       '<div class="linha-i">' + campoVendedora(p) + campoData(p) + campoPagamento(p) + blocoFone(p) + (jaImpressa(p) ? '<span class="av ok">✔ impressa</span>' : "") + "</div>" +
-      (precisaArte(p) ? '<span class="av perso">tema personalizado · precisa de arte</span>' : "") +
+      (precisaArte(p) ? '<span class="av perso">' + esc(motivoArte(p)) + " · precisa de arte</span>" : "") +
       (p.devolvido && p.motivo_devolucao ? '<span class="av">voltou: ' + esc(p.motivo_devolucao) + "</span>" : "") + "</div>" +
       '<button class="btn sm" type="button" data-det>Mais informações</button>' +
       '<button class="btn sm" type="button" data-png>Via</button>' +
@@ -835,7 +838,7 @@
           '<button class="cp" type="button" data-desimp>tirar a marca</button>'
         : '<span class="mut">ainda não foi impressa</span>') +
       (p.movido_por ? linha("Última mudança", esc(p.movido_por) + " · " + esc(dataBr(p.atualizado_em))) : "") +
-      (precisaArte(p) ? linha("Arte", '<span class="av perso">tem tema personalizado · precisa de arte</span>') : "") +
+      (precisaArte(p) ? linha("Arte", '<span class="av perso">' + esc(motivoArte(p)) + " · precisa de arte</span>") : "") +
       (p.devolvido && p.motivo_devolucao ? linha("Voltou da expedição", '<span class="av">' + esc(p.motivo_devolucao) + "</span>") : "") +
       (p.nota ? linha("Observação", esc(p.nota)) : "") +
       "</div>" +
@@ -939,7 +942,7 @@
     return Promise.all([fontes].concat(itens.map(function (i) { return carregarImg(imgSeg(i.foto)); }))).then(function (r) {
       var imgs = r.slice(1), W = 1080, P = 48, cv = document.createElement("canvas"), ctx = cv.getContext("2d");
       cv.width = W; ctx.font = "600 24px Inter, sans-serif";
-      var alt = itens.map(function (i) { return Math.max(250, 70 + (4 + (i.obs ? quebra(ctx, "Obs: " + i.obs, 520).length : 0) + (i.descricao ? quebra(ctx, "Personalizado: " + i.descricao, 520).length : 0)) * 38 + 24); });
+      var alt = itens.map(function (i) { return Math.max(250, 70 + (4 + (i.obs ? quebra(ctx, "Obs: " + i.obs, 520).length : 0) + (i.descricao ? quebra(ctx, "Personalizado: " + i.descricao, 520).length : 0) + (temKit(i) ? quebra(ctx, "Kit: " + i.extras.join(", "), 520).length : 0)) * 38 + 24); });
       var temPerso = itens.some(function (i) { return i.acombinar; }), H = 330 + alt.reduce(function (a, b) { return a + b + 20; }, 0) + (temPerso ? 160 : 100) + (p.pagamento ? 48 : 0); cv.height = H;
       ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H); ctx.fillStyle = "#D6231A"; ctx.fillRect(0, 0, W, 110);
       ctx.fillStyle = "#fff"; ctx.font = "700 40px Rowdies, Inter, sans-serif"; ctx.fillText("VIA DO PEDIDO", P, 66); ctx.font = "700 24px Inter, sans-serif"; ctx.fillText("Etiquetas escolares · vinil", P, 94);
@@ -955,6 +958,7 @@
         if (imgs[k]) { ctx.save(); rr(ctx, P + 16, y + 16, 200, 200, 12); ctx.clip(); ctx.drawImage(imgs[k], P + 16, y + 16, 200, 200); ctx.restore(); }
         var x = P + 244, yy = y + 52; ctx.fillStyle = "#D6231A"; ctx.font = "800 32px Inter, sans-serif"; ctx.fillText(i.qtd + "× " + i.modeloNome, x, yy);
         ctx.fillStyle = "#3B4560"; ctx.font = "600 24px Inter, sans-serif"; ctx.fillText(i.etiquetas + " etiquetas · " + i.tamanhos + (i.tamanhos === 1 ? " tamanho" : " tamanhos"), x, yy + 34);
+        if (temKit(i)) { ctx.fillStyle = "#D6231A"; ctx.font = "700 24px Inter, sans-serif"; quebra(ctx, "Kit: " + i.extras.join(", "), 520).forEach(function (l) { yy += 34; ctx.fillText(l, x, yy + 34); }); }
         ctx.fillStyle = "#101C3F"; ctx.font = "800 28px Inter, sans-serif"; yy += 76; ctx.fillText("Tema: " + i.temaNome, x, yy);
         if (i.descricao) { ctx.font = "700 24px Inter, sans-serif"; ctx.fillStyle = "#D6231A"; quebra(ctx, "Personalizado: " + i.descricao, 520).forEach(function (l) { yy += 34; ctx.fillText(l, x, yy); }); ctx.fillStyle = "#101C3F"; }
         ctx.font = "700 26px Inter, sans-serif"; yy += 38; ctx.fillText("Nome: " + (i.nome || "—"), x, yy); yy += 38; ctx.fillText("Série/turma: " + (i.serie || "—"), x, yy);

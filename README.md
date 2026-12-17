@@ -21,7 +21,7 @@ Cada pessoa faz um movimento só, e tem um link direto da etapa dela (abre em li
 - Produção: `pedidos.html?etapa=producao`
 - Expedição: `pedidos.html?etapa=expedicao`
 
-A etapa Arte é pulada automaticamente quando o pedido não tem tema personalizado: de Novo vai direto para Produção.
+A etapa Arte é pulada automaticamente quando o pedido não tem tema personalizado nem kit: de Novo vai direto para Produção.
 O quadro completo continua em `pedidos.html`.
 
 ### Excluir pedido
@@ -33,3 +33,15 @@ Quando o pedido tem item de **tema pronto**, a função `etiqueta-gerar` do Supa
 - Se o nome ou a série mudar, o PDF é refeito. O botão "gerar PDF" / "tentar de novo" chama a função na hora.
 - Itens de tema personalizado ("a combinar") continuam com a Arte.
 - Moldes, áreas e fontes ficam no bucket privado `etiquetas-moldes`; os PDFs no bucket `etiquetas-pdf`; o registro na tabela `etiquetas_pdfs`.
+
+## Kits escolares
+Na tela 1, abaixo das cartelas, ficam os kits (cartela + itens personalizados com o mesmo nome e tema). Lista em `KITS` no `index.html`, imagens em `kits/`, preços editáveis no admin (mesma tela dos preços das cartelas).
+
+| Kit | Cartela | Itens | Preço |
+|---|---|---|---|
+| kit-chaveiro | A3-1 | chaveiro acrílico | R$ 25 |
+| kit-toalhinha-caneca | A3-2 | toalhinha, caneca de polímero | R$ 49 |
+| kit-completo | A3-1 | toalhinha, caneca, chaveiro | R$ 56 |
+| kit-garrafa | A3-2 | toalhinha, garrafa térmica 400 ml, chaveiro | R$ 92 |
+
+No pedido, o item do kit guarda `modelo` = a cartela (a3-1/a3-2), então o PDF das etiquetas sai automático como nas cartelas; o kit vai em `kit`/`kitNome` e os itens extras em `extras`. Enquanto não houver moldes automáticos de toalhinha, caneca, chaveiro e garrafa, pedido com kit passa pela etapa Arte.
