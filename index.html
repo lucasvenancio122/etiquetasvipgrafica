@@ -259,7 +259,7 @@
   function urlSegura(u) {
     if (typeof u !== "string") return "";
     if (/^https:\/\//i.test(u)) return u;
-    if (/^temas\/(a3-2\/|a4\/)?[a-z0-9._-]+\.(jpg|png)$/i.test(u)) return u;
+    if (/^temas\/(a3-2\/|a4\/|kit-[a-z-]+\/)?[a-z0-9._-]+\.(jpg|png)$/i.test(u)) return u;
     if (DEMO && /^data:image\/svg\+xml/i.test(u)) return u;
     return "";
   }
@@ -275,7 +275,13 @@
   function precoDe(m) { var p = estado.etq.precos && estado.etq.precos[m.id]; return p != null && isFinite(Number(p)) && Number(p) >= 0 ? Number(p) : m.preco; }
   // Cada cartela mostra só os tamanhos que ela realmente tem (A3-2: lápis + 6x4; A4: só lápis)
   function fotoDe(t, modeloId) {
-    var mk = modeloPor(modeloId); if (mk && mk.kit) modeloId = mk.cartela;
+    var mk = modeloPor(modeloId);
+    if (mk && mk.kit) {
+      // prévia do kit montada com a arte do tema (temas/<kit>/<arquivo do tema>); se não houver, cai na cartela
+      var fk = urlSegura(t.foto);
+      if (/^temas\/[^\/]+$/.test(fk)) return fk.replace(/^temas\//, "temas/" + mk.id + "/");
+      modeloId = mk.cartela;
+    }
     var esp = t.fotos && modeloId && urlSegura(t.fotos[modeloId]); if (esp) return esp;
     var f = urlSegura(t.foto), pasta = modeloId === "a3-2" ? "a3-2" : (modeloId === "a4" ? "a4" : "");
     return pasta && /^temas\/[^\/]+$/.test(f) ? f.replace(/^temas\//, "temas/" + pasta + "/") : f;
