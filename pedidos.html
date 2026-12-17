@@ -714,7 +714,7 @@
       var im = imgSeg(i.foto);
       return '<div class="it">' + (im ? '<img src="' + esc(im) + '" alt="" loading="lazy">' : "") + "<div><b>" + esc(i.qtd) + "× " + esc(i.modeloNome) + " · " + esc(i.temaNome) + "</b><span>" + esc(i.etiquetas) + " etiquetas" + (temKit(i) ? " + <b>" + esc(i.extras.join(" + ")) + "</b>" : "") + " · " + (i.acombinar ? "<b>valor a combinar</b>" : brl(i.preco) + " cada") +
         (i.descricao ? "<br><b>Tema personalizado:</b> " + esc(i.descricao) : "") +
-        (i.nome ? "<br>Nome: <b>" + esc(i.nome) + "</b>" : "") + (i.serie ? " · Série: <b>" + esc(i.serie) + "</b>" : "") + (i.obs ? "<br>Obs: " + esc(i.obs) : "") + (rotuloPdf(p, k, i) ? '<br><span class="pdf-it">' + rotuloPdf(p, k, i) + "</span>" : "") + "</span></div></div>";
+        (i.nome ? "<br>Nome: <b>" + esc(i.nome) + "</b>" : "") + (i.serie ? " · Série: <b>" + esc(i.serie) + "</b>" : "") + (i.corGarrafa ? '<br><span class="av perso">Garrafa: ' + esc(i.corGarrafa) + " · confirmar no estoque</span>" : "") + (i.obs ? "<br>Obs: " + esc(i.obs) : "") + (rotuloPdf(p, k, i) ? '<br><span class="pdf-it">' + rotuloPdf(p, k, i) + "</span>" : "") + "</span></div></div>";
     }).join("");
   }
   function cartao(p) {
@@ -942,7 +942,7 @@
     return Promise.all([fontes].concat(itens.map(function (i) { return carregarImg(imgSeg(i.foto)); }))).then(function (r) {
       var imgs = r.slice(1), W = 1080, P = 48, cv = document.createElement("canvas"), ctx = cv.getContext("2d");
       cv.width = W; ctx.font = "600 24px Inter, sans-serif";
-      var alt = itens.map(function (i) { return Math.max(250, 70 + (4 + (i.obs ? quebra(ctx, "Obs: " + i.obs, 520).length : 0) + (i.descricao ? quebra(ctx, "Personalizado: " + i.descricao, 520).length : 0) + (temKit(i) ? quebra(ctx, "Kit: " + i.extras.join(", "), 520).length : 0)) * 38 + 24); });
+      var alt = itens.map(function (i) { return Math.max(250, 70 + (4 + (i.obs ? quebra(ctx, "Obs: " + i.obs, 520).length : 0) + (i.descricao ? quebra(ctx, "Personalizado: " + i.descricao, 520).length : 0) + (temKit(i) ? quebra(ctx, "Kit: " + i.extras.join(", "), 520).length : 0) + (i.corGarrafa ? 1 : 0)) * 38 + 24); });
       var temPerso = itens.some(function (i) { return i.acombinar; }), H = 330 + alt.reduce(function (a, b) { return a + b + 20; }, 0) + (temPerso ? 160 : 100) + (p.pagamento ? 48 : 0); cv.height = H;
       ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H); ctx.fillStyle = "#D6231A"; ctx.fillRect(0, 0, W, 110);
       ctx.fillStyle = "#fff"; ctx.font = "700 40px Rowdies, Inter, sans-serif"; ctx.fillText("VIA DO PEDIDO", P, 66); ctx.font = "700 24px Inter, sans-serif"; ctx.fillText("Etiquetas escolares · vinil", P, 94);
@@ -958,7 +958,7 @@
         if (imgs[k]) { ctx.save(); rr(ctx, P + 16, y + 16, 200, 200, 12); ctx.clip(); ctx.drawImage(imgs[k], P + 16, y + 16, 200, 200); ctx.restore(); }
         var x = P + 244, yy = y + 52; ctx.fillStyle = "#D6231A"; ctx.font = "800 32px Inter, sans-serif"; ctx.fillText(i.qtd + "× " + i.modeloNome, x, yy);
         ctx.fillStyle = "#3B4560"; ctx.font = "600 24px Inter, sans-serif"; ctx.fillText(i.etiquetas + " etiquetas · " + i.tamanhos + (i.tamanhos === 1 ? " tamanho" : " tamanhos"), x, yy + 34);
-        if (temKit(i)) { ctx.fillStyle = "#D6231A"; ctx.font = "700 24px Inter, sans-serif"; quebra(ctx, "Kit: " + i.extras.join(", "), 520).forEach(function (l) { yy += 34; ctx.fillText(l, x, yy + 34); }); }
+        if (temKit(i)) { ctx.fillStyle = "#D6231A"; ctx.font = "700 24px Inter, sans-serif"; quebra(ctx, "Kit: " + i.extras.join(", "), 520).forEach(function (l) { yy += 34; ctx.fillText(l, x, yy + 34); }); if (i.corGarrafa) { yy += 34; ctx.fillText("Garrafa: " + i.corGarrafa + " (confirmar estoque)", x, yy + 34); } }
         ctx.fillStyle = "#101C3F"; ctx.font = "800 28px Inter, sans-serif"; yy += 76; ctx.fillText("Tema: " + i.temaNome, x, yy);
         if (i.descricao) { ctx.font = "700 24px Inter, sans-serif"; ctx.fillStyle = "#D6231A"; quebra(ctx, "Personalizado: " + i.descricao, 520).forEach(function (l) { yy += 34; ctx.fillText(l, x, yy); }); ctx.fillStyle = "#101C3F"; }
         ctx.font = "700 26px Inter, sans-serif"; yy += 38; ctx.fillText("Nome: " + (i.nome || "—"), x, yy); yy += 38; ctx.fillText("Série/turma: " + (i.serie || "—"), x, yy);
