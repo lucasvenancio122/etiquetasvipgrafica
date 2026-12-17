@@ -11,7 +11,7 @@
 <meta property="og:site_name" content="Vip Gráfica" />
 <meta property="og:locale" content="pt_BR" />
 <meta property="og:title" content="Etiquetas escolares — Vip Gráfica" />
-<meta property="og:description" content="Vinil resistente à água, 3 modelos de cartela e mais de 30 temas. Escolha o modelo, o tema e finalize pelo WhatsApp." />
+<meta property="og:description" content="Vinil resistente à água, 3 modelos de cartela, kits escolares e mais de 30 temas. Escolha o modelo, o tema e finalize pelo WhatsApp." />
 <meta property="og:url" content="https://etiquetasescolares.vipgraficalimeira.com.br/" />
 <meta property="og:image" content="https://etiquetasescolares.vipgraficalimeira.com.br/og.jpg" />
 <meta property="og:image:width" content="1200" />
@@ -88,6 +88,12 @@
   .lin .txt { font-size: 12.5px; line-height: 1.3; min-width: 0; }
   .lin .txt b { display: block; font-size: 13.5px; }
   .lin .txt span { color: var(--grey); }
+  .ir-kits { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 16px; padding: 9px 14px; border-radius: 999px; background: #FFF4D6; color: var(--ink); font-weight: 800; font-size: 14px; text-decoration: none; border: 1px solid #F2C46D; }
+  .tit.kits { margin-top: 34px; scroll-margin-top: 90px; }
+  .comp { list-style: none; margin: 4px 0 14px; padding: 0; display: grid; gap: 6px; }
+  .comp li { font-size: 14px; font-weight: 700; display: flex; gap: 8px; align-items: baseline; }
+  .comp li::before { content: "✓"; color: #1FA855; font-weight: 900; }
+  .comp li span { font-weight: 500; color: var(--grey); font-size: 12.5px; }
   .preco-linha { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
   .preco { font-size: 24px; font-weight: 800; }
   .preco small { font-size: 12.5px; font-weight: 600; color: var(--grey); }
@@ -195,7 +201,7 @@
 <main class="wrap">
   <section class="hero">
     <h1>Etiquetas escolares</h1>
-    <p>Escolha o modelo da cartela, depois o tema que você mais gostou. Para finalizar, é só enviar o pedido pelo WhatsApp.</p>
+    <p>Escolha a cartela ou um kit escolar, depois o tema que você mais gostou. Para finalizar, é só enviar o pedido pelo WhatsApp.</p>
     <span class="selo">Folha de vinil · resistente à água</span>
   </section>
 
@@ -237,6 +243,16 @@
       { tam: "4×1 cm", qtd: 80, uso: "lápis, apontador, borracha", c: AZUL, w: 70, ar: "4/1" } ] }
   ];
 
+  // Kits: cartela + itens personalizados com o mesmo nome e tema. No pedido, "modelo" continua sendo
+  // a cartela (o PDF das etiquetas sai igual); o kit vai em "kit" e os itens extras em "extras".
+  var KITS = [
+    { id: "kit-chaveiro", cartela: "a3-1", img: "kits/kit-chaveiro.jpg", nome: "Kit Chaveiro", preco: 25, extras: ["Chaveiro acrílico"] },
+    { id: "kit-toalhinha-caneca", cartela: "a3-2", img: "kits/kit-toalhinha-caneca.jpg", nome: "Kit Toalhinha e Caneca", preco: 49, extras: ["Toalhinha", "Caneca de polímero"] },
+    { id: "kit-completo", cartela: "a3-1", img: "kits/kit-completo.jpg", nome: "Kit Completo", preco: 56, extras: ["Toalhinha", "Caneca de polímero", "Chaveiro acrílico"] },
+    { id: "kit-garrafa", cartela: "a3-2", img: "kits/kit-garrafa.jpg", nome: "Kit Garrafa", preco: 92, extras: ["Toalhinha", "Garrafa térmica 400 ml", "Chaveiro acrílico"] }
+  ];
+  KITS.forEach(function (k) { var c = null; MODELOS.forEach(function (m) { if (m.id === k.cartela) c = m; }); k.kit = true; k.cartelaNome = c.nome; k.tamanhos = c.tamanhos; k.total = c.total; k.itens = c.itens; });
+
   var estado = { loja: {}, etq: { temas: [], precos: {} }, passo: 1, modelo: null, tema: null, cat: "Todos", busca: "", pedido: [], qtd: 1, nome: "", serie: "", cliente: "", fone: "", cpf: "", codigo: "", obs: "", perso: "" };
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -252,10 +268,14 @@
   function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function toast(m) { var t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove("show"); }, 2200); }
   function numeroWa() { var d = String(estado.loja.whatsapp || "").replace(/\D/g, ""); if (!d) return ""; if (d.length <= 11) d = "55" + d; return d; }
-  function modeloPor(id) { for (var i = 0; i < MODELOS.length; i++) if (MODELOS[i].id === id) return MODELOS[i]; return null; }
+  function modeloPor(id) { var l = MODELOS.concat(KITS); for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return null; }
+  function unidade(m, n) { return m && m.kit ? (n === 1 ? "kit" : "kits") : (n === 1 ? "cartela" : "cartelas"); }
+  function compHtml(m) { return '<ul class="comp"><li>' + esc(m.cartelaNome) + " <span>" + m.total + " etiquetas</span></li>" + m.extras.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>"; }
+  function resumoKit(m) { return m.cartelaNome + " (" + m.total + " etiquetas) + " + m.extras.join(" + "); }
   function precoDe(m) { var p = estado.etq.precos && estado.etq.precos[m.id]; return p != null && isFinite(Number(p)) && Number(p) >= 0 ? Number(p) : m.preco; }
   // Cada cartela mostra só os tamanhos que ela realmente tem (A3-2: lápis + 6x4; A4: só lápis)
   function fotoDe(t, modeloId) {
+    var mk = modeloPor(modeloId); if (mk && mk.kit) modeloId = mk.cartela;
     var esp = t.fotos && modeloId && urlSegura(t.fotos[modeloId]); if (esp) return esp;
     var f = urlSegura(t.foto), pasta = modeloId === "a3-2" ? "a3-2" : (modeloId === "a4" ? "a4" : "");
     return pasta && /^temas\/[^\/]+$/.test(f) ? f.replace(/^temas\//, "temas/" + pasta + "/") : f;
@@ -330,13 +350,20 @@
   }
   function viewModelos() {
     estado.passo = 1; barra(false);
-    $("app").innerHTML = '<h2 class="tit">1. Escolha o modelo da cartela</h2><p class="sub">Folha de vinil, resistente à água. Cada cartela já vem com os tamanhos e quantidades abaixo.</p><div class="modelos">' +
+    $("app").innerHTML = '<h2 class="tit">1. Escolha a cartela ou o kit</h2><p class="sub">Folha de vinil, resistente à água. Cada cartela já vem com os tamanhos e quantidades abaixo.</p><button class="ir-kits" type="button" id="irKits">🎒 Ver os kits escolares ↓</button><div class="modelos">' +
       MODELOS.map(function (m) {
         return '<article class="modelo' + (estado.modelo === m.id ? " sel" : "") + '"><h3>' + esc(m.nome) + '</h3><div class="res">' + m.total + " etiquetas · " + m.tamanhos + (m.tamanhos === 1 ? " tamanho" : " tamanhos") + '</div>' +
           '<button class="exemplo" type="button" data-zoom="' + esc(m.img) + '" aria-label="Ampliar exemplo da ' + esc(m.nome) + '"><img src="' + esc(m.img) + '" alt="Exemplo da ' + esc(m.nome) + '" loading="lazy" /><span class="lupa">🔍 ampliar</span></button><p class="leg">Exemplo ilustrativo de como a cartela fica (nome e tema são só de exemplo)</p><div class="diag">' + diagHtml(m) + "</div>" +
           '<div class="preco-linha"><div class="preco">' + brl(precoDe(m)) + " <small>cada cartela</small></div></div>" +
           '<button class="btn" type="button" data-modelo="' + m.id + '">Escolher este modelo</button></article>';
-      }).join("") + '</div><div class="obs">Não alteramos tamanhos e quantidades das cartelas.</div>';
+      }).join("") + '</div><div class="obs">Não alteramos tamanhos e quantidades das cartelas.</div>' +
+      '<h2 class="tit kits" id="kits">Kits escolares</h2><p class="sub">Cartela de etiquetas + itens personalizados, tudo com o mesmo nome e tema.</p><div class="modelos">' +
+      KITS.map(function (m) {
+        return '<article class="modelo' + (estado.modelo === m.id ? " sel" : "") + '"><h3>' + esc(m.nome) + '</h3><div class="res">' + (m.extras.length + 1) + " itens personalizados</div>" +
+          '<button class="exemplo" type="button" data-zoom="' + esc(m.img) + '" aria-label="Ampliar exemplo do ' + esc(m.nome) + '"><img src="' + esc(m.img) + '" alt="Exemplo do ' + esc(m.nome) + '" loading="lazy" /><span class="lupa">🔍 ampliar</span></button><p class="leg">Exemplo ilustrativo (nome e tema são só de exemplo)</p>' + compHtml(m) +
+          '<div class="preco-linha"><div class="preco">' + brl(precoDe(m)) + " <small>cada kit</small></div></div>" +
+          '<button class="btn" type="button" data-modelo="' + m.id + '">Escolher este kit</button></article>';
+      }).join("") + "</div>";
     renderPassos(); window.scrollTo({ top: 0 });
   }
 
@@ -351,8 +378,8 @@
     estado.passo = 2; var m = modeloPor(estado.modelo);
     if (!m) return viewModelos();
     var cats = categoriasTema();
-    $("app").innerHTML = '<button class="voltar" type="button" id="vMod">← Trocar modelo</button>' +
-      '<h2 class="tit">2. Escolha o tema</h2><div class="escolhido">Modelo escolhido: <b>' + esc(m.nome) + "</b> · " + brl(precoDe(m)) + "</div>" +
+    $("app").innerHTML = '<button class="voltar" type="button" id="vMod">← Trocar ' + (m.kit ? "kit" : "modelo") + "</button>" +
+      '<h2 class="tit">2. Escolha o tema</h2><div class="escolhido">' + (m.kit ? "Kit escolhido" : "Modelo escolhido") + ': <b>' + esc(m.nome) + "</b> · " + brl(precoDe(m)) + "</div>" +
       (estado.etq.temas.length ? (cats.length ? '<div class="chips" id="chips">' + ["Todos"].concat(cats).map(function (c) { return '<button type="button" class="chip' + (c === estado.cat ? " on" : "") + '" data-cat="' + esc(c) + '">' + esc(c) + "</button>"; }).join("") + "</div>" : "") +
         '<input class="busca" id="buscaTema" type="search" placeholder="Buscar tema" autocomplete="off" value="' + esc(estado.busca) + '" aria-label="Buscar tema"><div class="temas" id="temas"></div>'
         : '<div class="vazio-aviso">Os temas ainda estão sendo cadastrados. Fale com a gente pelo WhatsApp que enviamos as opções.</div>');
@@ -380,13 +407,13 @@
     var m = modeloPor(estado.modelo), t = temaPor(estado.tema);
     if (!m || !t) return viewTemas();
     $("app").innerHTML = '<button class="voltar" type="button" id="vTema">← Trocar tema</button><h2 class="tit">3. Finalizar</h2><p class="sub">Confira, adicione o nome se quiser e envie o pedido pelo WhatsApp.</p>' +
-      '<div class="final"><div class="caixa"><div class="prev">' + (t.perso ? '<div class="im-perso">✏️</div>' : imgTema(t, m.id, t.nome)) + '<div><h3>' + esc(m.nome) + "</h3><p>Tema: <b>" + esc(t.nome) + "</b></p><p>" + m.total + " etiquetas · " + (t.perso ? "<b>valor a combinar</b>" : brl(precoDe(m)) + " cada cartela") + "</p></div></div>" +
+      '<div class="final"><div class="caixa"><div class="prev">' + (t.perso ? '<div class="im-perso">✏️</div>' : imgTema(t, m.id, t.nome)) + '<div><h3>' + esc(m.nome) + "</h3><p>Tema: <b>" + esc(t.nome) + "</b></p><p>" + (m.kit ? esc(resumoKit(m)) : m.total + " etiquetas") + " · " + (t.perso ? "<b>valor a combinar</b>" : brl(precoDe(m)) + " cada " + unidade(m, 1)) + "</p></div></div>" +
       (t.perso ? '<label class="f">Descreva o tema que você quer *<textarea id="fPerso" rows="2" maxlength="300" placeholder="Ex: capivara com fundo verde e nome em roxo">' + esc(estado.perso) + '</textarea></label><p class="nota">A arte e o valor do tema personalizado são combinados no WhatsApp. Se tiver uma imagem de referência, você envia por lá.</p>' : "") +
-      '<label class="f">Quantidade de cartelas<br><span class="qtd"><button type="button" id="menos" aria-label="Menos">−</button><span id="qv">' + estado.qtd + '</span><button type="button" id="mais" aria-label="Mais">+</button></span></label>' +
-      '<div class="dois"><label class="f">Nome nas etiquetas *<input type="text" id="fNome" maxlength="60" placeholder="Ex: Maria Clara" value="' + esc(estado.nome) + '"></label>' +
+      '<label class="f">Quantidade de ' + unidade(m, 2) + '<br><span class="qtd"><button type="button" id="menos" aria-label="Menos">−</button><span id="qv">' + estado.qtd + '</span><button type="button" id="mais" aria-label="Mais">+</button></span></label>' +
+      '<div class="dois"><label class="f">' + (m.kit ? "Nome (vai em todos os itens do kit)" : "Nome nas etiquetas") + ' *<input type="text" id="fNome" maxlength="60" placeholder="Ex: Maria Clara" value="' + esc(estado.nome) + '"></label>' +
       '<label class="f">Série / turma (opcional)<input type="text" id="fSerie" maxlength="40" placeholder="Ex: Maternal 1" value="' + esc(estado.serie) + '"></label></div>' +
       '<label class="f">Observação (opcional)<textarea id="fObs" rows="2" maxlength="300" placeholder="Turma, escola, algum detalhe…">' + esc(estado.obs) + "</textarea></label>" +
-      '<div class="acoes"><button class="btn sec" type="button" id="addOutro">+ Adicionar à lista e escolher outra cartela</button></div></div>' +
+      '<div class="acoes"><button class="btn sec" type="button" id="addOutro">+ Adicionar à lista e escolher outra cartela ou kit</button></div></div>' +
       '<div class="caixa"><b style="font-size:16px">Seu pedido</b><div class="lista-ped" id="listaPed" style="margin-top:10px"></div><div class="total" id="totalBox"></div>' +
       '<div class="aviso-pg"><b>Importante:</b> a produção do pedido começa somente após o pagamento. Combinamos o pagamento e a entrega pelo WhatsApp, logo depois que você enviar.</div>' +
       '<div class="dois"><label class="f">Seu nome completo *<input type="text" id="fCliente" maxlength="70" placeholder="Nome e sobrenome de quem faz o pedido" value="' + esc(estado.cliente) + '"></label>' +
@@ -417,7 +444,7 @@
     var linhas = ["Olá! Vim pelo catálogo da " + nome + " e quero fazer um pedido de *etiquetas escolares* (vinil resistente à água):", ""];
     l.forEach(function (i, k) {
       var m = modeloPor(i.modelo), t = temaPor(i.tema); if (!m || !t) return; var pr = precoItem(i); if (pr == null) perso = true; else s += pr * i.qtd;
-      linhas.push((k + 1) + ") " + i.qtd + "× " + m.nome + " (" + m.total + " etiquetas) — " + (pr == null ? "valor a combinar" : brl(pr) + " cada"));
+      linhas.push((k + 1) + ") " + i.qtd + "× " + m.nome + " (" + (m.kit ? resumoKit(m) : m.total + " etiquetas") + ") — " + (pr == null ? "valor a combinar" : brl(pr) + " cada"));
       linhas.push("   Tema: " + t.nome + (ehPerso(i) && i.perso ? " — " + i.perso : ""));
       if (i.nome) linhas.push("   Nome: " + i.nome);
       if (i.serie) linhas.push("   Série: " + i.serie);
@@ -439,7 +466,8 @@
     listaCompleta().forEach(function (i) {
       var m = modeloPor(i.modelo), t = temaPor(i.tema); if (!m || !t) return;
       var pr = precoItem(i); if (pr != null) total += pr * i.qtd;
-      itens.push({ modelo: m.id, modeloNome: m.nome, etiquetas: m.total, tamanhos: m.tamanhos, preco: pr == null ? 0 : pr, acombinar: pr == null, qtd: i.qtd, tema: t.id, temaNome: t.nome, descricao: ehPerso(i) ? i.perso : "", foto: ehPerso(i) ? "" : (fotoDe(t, m.id) || ""), nome: i.nome, serie: i.serie, obs: i.obs });
+      var kit = m.kit ? { kit: m.id, kitNome: m.nome, extras: m.extras.slice() } : {};
+      itens.push(Object.assign({ modelo: m.kit ? m.cartela : m.id, modeloNome: m.kit ? m.nome + " · " + m.cartelaNome : m.nome, etiquetas: m.total, tamanhos: m.tamanhos, preco: pr == null ? 0 : pr, acombinar: pr == null, qtd: i.qtd, tema: t.id, temaNome: t.nome, descricao: ehPerso(i) ? i.perso : "", foto: ehPerso(i) ? "" : (fotoDe(t, m.id) || ""), nome: i.nome, serie: i.serie, obs: i.obs }, kit));
     });
     return { itens: itens, total: Math.round(total * 100) / 100 };
   }
@@ -506,6 +534,7 @@
     if ((v = t.getAttribute("data-rem"))) { estado.pedido.splice(Number(v), 1); lsSet(LS, estado.pedido); renderPassos(); return renderLista(); }
     if (t.id === "barraBtn") return viewFinal();
     if (t.id === "vMod") return viewModelos();
+    if (t.id === "irKits") { var k = $("kits"); if (k) k.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     if (t.id === "vTema") return viewTemas();
     if (t.id === "mais") { estado.qtd = Math.min(50, estado.qtd + 1); $("qv").textContent = estado.qtd; return renderLista(); }
     if (t.id === "menos") { estado.qtd = Math.max(1, estado.qtd - 1); $("qv").textContent = estado.qtd; return renderLista(); }

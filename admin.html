@@ -62,7 +62,7 @@
         <label class="f">Texto do rodapé (opcional)<input type="text" id="cRod" maxlength="160"></label>
       </div>
     </div>
-    <div class="card"><h2>Preço de cada cartela</h2><div class="grid" id="precos"></div></div>
+    <div class="card"><h2>Preço de cada cartela e kit</h2><div class="grid" id="precos"></div></div>
     <div class="card"><h2>Lista de clientes</h2>
       <p class="mut">Nome e WhatsApp de quem já fez pedido pelo site, com quantos pedidos fez e quanto gastou. O arquivo abre no Excel e serve para importar no Kommo.</p>
       <div class="barra"><button class="btn p sm" type="button" id="baixarClientes">Baixar lista de clientes</button><span class="mut" id="stClientes"></span></div>
@@ -87,7 +87,9 @@
   var SUPABASE_URL = "https://ogqiuggdofxhyffamymg.supabase.co";
   var KEY = "sb_publishable_uwzbFJqhfJ9dWhqJHzDryg_IhGwzj57";
   var CHAVE = "gc2:etiquetas_publico", BUCKET = "fotos-manutencao", SESSAO_KEY = "etiquetas:admin:sessao";
-  var MOD = [["a3-1", "Cartela A3 – 1 (81 etiquetas, 4 tamanhos)", 24.9], ["a3-2", "Cartela A3 – 2 (80 etiquetas, 2 tamanhos)", 24.9], ["a4", "Cartela A4 (80 etiquetas, só lápis)", 19]];
+  var MOD = [["a3-1", "Cartela A3 – 1 (81 etiquetas, 4 tamanhos)", 24.9], ["a3-2", "Cartela A3 – 2 (80 etiquetas, 2 tamanhos)", 24.9], ["a4", "Cartela A4 (80 etiquetas, só lápis)", 19],
+    ["kit-chaveiro", "Kit Chaveiro (A3-1 + chaveiro)", 25], ["kit-toalhinha-caneca", "Kit Toalhinha e Caneca (A3-2 + toalhinha + caneca)", 49],
+    ["kit-completo", "Kit Completo (A3-1 + toalhinha + caneca + chaveiro)", 56], ["kit-garrafa", "Kit Garrafa (A3-2 + toalhinha + garrafa + chaveiro)", 92]];
   var st = { sessao: null, usuario: "", dados: null, sujo: false };
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
