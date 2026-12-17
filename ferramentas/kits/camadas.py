@@ -16,6 +16,7 @@ def areas_nome(t):
     return out
 def sobrepoe(a,b):
     w=max(0,min(a[2],b[2])-max(a[0],b[0])); h=max(0,min(a[3],b[3])-max(a[1],b[1])); return w*h/max(1e-6,(b[2]-b[0])*(b[3]-b[1]))
+SEM_PERS_MEDIA = {"14"}   # Kuromi: na média o personagem é vetor e a imagem é só o círculo
 def classifica(t):
     cx=caixas_etiquetas(t); an=areas_nome(t); ims=imagens(f"moldes/tema-{t}/base.pdf"); res=[]
     rem=set(r.split()[0] for r in json.load(open(f"moldes/tema-{t}/modelo.json")).get("remover",[]))
@@ -26,6 +27,10 @@ def classifica(t):
         larg=(b[2]-b[0])/((cx[dono][2]-cx[dono][0]) if dono else 1)
         moldura = dono is not None and sobrepoe(b, an[dono]) > 0.5     # moldura/balão onde o nome vai: é fundo
         if dono is not None and (b[3]-b[1]) < 0.3*(cx[dono][3]-cx[dono][1]): moldura = True   # enfeites pequenos (bolinhas, estrelas): fundo
+        if dono is not None:
+            c=cx[dono]; borda_x = b[0]-c[0] < 3 or c[2]-b[2] < 3; borda_y = b[1]-c[1] < 3 or c[3]-b[3] < 3
+            if borda_x and borda_y and (b[2]-b[0]) < 0.3*(c[2]-c[0]): moldura = True   # enfeite de canto: fundo
+        if dono == "media" and t in SEM_PERS_MEDIA: moldura = True
         res.append(dict(im, etiqueta=dono, personagem=larg<0.75 and not moldura and im["nome"] not in rem, remover=im["nome"] in rem))
     return res, cx
 def vazio(pdf, pg, mod):
@@ -43,10 +48,10 @@ def vazio(pdf, pg, mod):
     pg.Contents=pdf.make_stream(c.encode("latin1"))
 def render(t, dst, dpi=600):
     os.makedirs(dst,exist_ok=True)
-    res,cx=classifica(t); pers={r["idx"] for r in res if r["personagem"]}
+    res,cx=classifica(t); pers={r["nome"] for r in res if r["personagem"]}
     rem_=set(r.split()[0] for r in json.load(open(f"moldes/tema-{t}/modelo.json")).get("remover",[]))
     src=f"moldes/tema-{t}/base.pdf"
-    for modo in ("fundo","pers"):
+    for modo in ("fundo","tudo"):
         pdf=pikepdf.open(src); pg=pdf.pages[0]
         vazio(pdf, pg, json.load(open(f"moldes/tema-{t}/modelo.json")))
         ops=pikepdf.parse_content_stream(pg); novo=[]
@@ -54,15 +59,12 @@ def render(t, dst, dpi=600):
             o=str(op)
             if o=="Do" and str(opr[0]) in rem_: continue
             if modo=="fundo":
-                if o=="Do" and i in pers: continue
+                if o=="Do" and str(opr[0]) in pers: continue
                 novo.append((opr,op))
             else:
-                if o=="Do" and i not in pers: continue
-                if o in PINTA: novo.append(([],pikepdf.Operator("n"))); continue
-                if o in ("BT","ET","Tj","TJ","'",'"',"BI","ID","EI"): continue
                 novo.append((opr,op))
         pg.Contents=pdf.make_stream(pikepdf.unparse_content_stream(novo)); pdf.save(f"{dst}/{modo}.pdf")
-        args=["pdftocairo","-png","-r",str(dpi),"-singlefile"]+(["-transp"] if modo=="pers" else [])+[f"{dst}/{modo}.pdf",f"{dst}/{modo}"]
+        args=["pdftocairo","-png","-r",str(dpi),"-singlefile"]+[f"{dst}/{modo}.pdf",f"{dst}/{modo}"]
         subprocess.run(args,check=True)
     _p=pikepdf.open(src); mb=[float(x) for x in _p.pages[0].mediabox]
     json.dump({"imagens":res,"caixas":cx,"pagina":mb},open(f"{dst}/info.json","w"),default=float)
