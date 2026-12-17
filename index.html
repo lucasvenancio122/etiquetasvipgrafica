@@ -53,7 +53,8 @@
   .hero h1 { font-family: var(--display); font-size: 30px; line-height: 1.1; margin: 0 0 6px; position: relative; z-index: 1; }
   .hero p { margin: 0; color: rgba(255,255,255,.85); position: relative; z-index: 1; max-width: 560px; }
   .selo { display: inline-block; margin-top: 12px; background: #FFC800; color: #3b2f00; font-weight: 800; font-size: 12.5px; border-radius: 999px; padding: 5px 13px; position: relative; z-index: 1; }
-  @media (max-width: 640px) { .hero { padding: 20px 18px; } .hero h1 { font-size: 24px; } }
+  @media (max-width: 640px) { .hero { padding: 16px 16px; margin-top: 14px; } .hero h1 { font-size: 22px; } .hero p { font-size: 14px; } .hero::after { width: 130px; height: 130px; right: -40px; top: -50px; } }
+  .hero.mini { display: none; }
 
   .passos { display: flex; gap: 8px; margin: 22px 0 6px; }
   .passo { flex: 1; display: flex; align-items: center; gap: 9px; padding: 10px 12px; border-radius: 12px; background: #fff; border: 1px solid var(--line); font-weight: 700; font-size: 13.5px; color: var(--grey); }
@@ -61,7 +62,7 @@
   .passo.on { color: var(--ink); border-color: var(--brand); }
   .passo.on b { background: var(--brand); color: #fff; }
   .passo.ok b { background: var(--ok); color: #fff; }
-  @media (max-width: 560px) { .passo span { display: none; } .passo { justify-content: center; } }
+  @media (max-width: 560px) { .passo { justify-content: center; gap: 6px; padding: 8px 6px; font-size: 12px; } .passo b { width: 22px; height: 22px; font-size: 12px; } }
 
   h2.tit { font-family: var(--display); font-size: 24px; margin: 22px 0 4px; }
   .sub { color: var(--grey); margin: 0 0 16px; }
@@ -94,6 +95,27 @@
   .comp li { font-size: 14px; font-weight: 700; display: flex; gap: 8px; align-items: baseline; }
   .comp li::before { content: "✓"; color: #1FA855; font-weight: 900; }
   .comp li span { font-weight: 500; color: var(--grey); font-size: 12.5px; }
+  /* abas Cartelas | Kits */
+  .abas { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 5px; margin: 10px 0 16px; max-width: 520px; }
+  .aba { border: 0; background: none; border-radius: 10px; padding: 11px 8px; font-weight: 800; font-size: 14.5px; color: var(--ink-2); line-height: 1.15; }
+  .aba small { display: block; font-weight: 600; font-size: 11.5px; color: var(--grey); margin-top: 2px; }
+  .aba.on { background: var(--ink); color: #fff; }
+  .aba.on small { color: rgba(255,255,255,.75); }
+  /* cartão: nome e preço no topo */
+  .cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+  .cab .res { margin: 3px 0 0; }
+  .tag-preco { flex: none; background: #FFF1EF; color: var(--brand); border: 1px solid #F8C9C4; border-radius: 12px; padding: 6px 10px; font-weight: 900; font-size: 20px; line-height: 1.05; text-align: right; white-space: nowrap; }
+  .tag-preco small { display: block; font-size: 11px; font-weight: 700; color: #B2433B; }
+  .exemplo img { max-height: 300px; object-fit: contain; margin: 0 auto; }
+  details.tam { border: 1px solid var(--line); border-radius: 12px; background: #F7F9FE; margin: 4px 0 12px; }
+  details.tam summary { cursor: pointer; padding: 10px 12px; font-weight: 700; font-size: 13.5px; color: var(--ink-2); list-style: none; display: flex; justify-content: space-between; }
+  details.tam summary::-webkit-details-marker { display: none; }
+  details.tam summary::after { content: "▾"; color: var(--grey); }
+  details.tam[open] summary::after { content: "▴"; }
+  details.tam .diag { border: 0; background: none; margin: 0; padding: 0 12px 12px; }
+  details.tam .nota-tam { font-size: 12px; color: var(--grey); padding: 0 12px 12px; margin: 0; }
+  .modelo .btn { margin-top: auto; }
+  .barra .info .pr { color: var(--brand); }
   .preco-linha { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
   .preco { font-size: 24px; font-weight: 800; }
   .preco small { font-size: 12.5px; font-weight: 600; color: var(--grey); }
@@ -199,9 +221,9 @@
 </header>
 
 <main class="wrap">
-  <section class="hero">
+  <section class="hero" id="hero">
     <h1>Etiquetas escolares</h1>
-    <p>Escolha a cartela ou um kit escolar, depois o tema que você mais gostou. Para finalizar, é só enviar o pedido pelo WhatsApp.</p>
+    <p>Escolha a cartela ou o kit, o tema e o nome. Você finaliza pelo WhatsApp.</p>
     <span class="selo">Folha de vinil · resistente à água</span>
   </section>
 
@@ -354,22 +376,25 @@
       return '<div class="lin"><div class="zona"><div class="forma' + (it.redonda ? " redonda" : "") + '" style="--c:' + it.c + ";--w:" + it.w + ";--ar:" + it.ar + '"></div></div><div class="txt"><b>' + esc(it.tam) + " · " + it.qtd + " unidades</b><span>" + esc(it.uso) + "</span></div></div>";
     }).join("");
   }
+  function cartaoModelo(m) {
+    var un = m.kit ? "kit" : "cartela";
+    var sub = m.kit ? (m.extras.length + 1) + " itens · mesmo nome e tema" : m.total + " etiquetas · " + m.tamanhos + (m.tamanhos === 1 ? " tamanho" : " tamanhos");
+    var det = m.kit ? compHtml(m)
+      : '<details class="tam"><summary>Ver tamanhos e quantidades</summary><div class="diag">' + diagHtml(m) + '</div><p class="nota-tam">Os tamanhos e quantidades da cartela são fixos.</p></details>';
+    return '<article class="modelo' + (estado.modelo === m.id ? " sel" : "") + '"><div class="cab"><div><h3>' + esc(m.nome) + '</h3><div class="res">' + esc(sub) + '</div></div>' +
+      '<div class="tag-preco">' + brl(precoDe(m)) + "<small>cada " + un + "</small></div></div>" +
+      '<button class="exemplo" type="button" data-zoom="' + esc(m.img) + '" aria-label="Ampliar exemplo: ' + esc(m.nome) + '"><img src="' + esc(m.img) + '" alt="Exemplo: ' + esc(m.nome) + '" loading="lazy" /><span class="lupa">🔍 exemplo</span></button>' +
+      det + '<button class="btn" type="button" data-modelo="' + m.id + '">Escolher ' + (m.kit ? "este kit" : "esta cartela") + "</button></article>";
+  }
   function viewModelos() {
-    estado.passo = 1; barra(false);
-    $("app").innerHTML = '<h2 class="tit">1. Escolha a cartela ou o kit</h2><p class="sub">Folha de vinil, resistente à água. Cada cartela já vem com os tamanhos e quantidades abaixo.</p><button class="ir-kits" type="button" id="irKits">🎒 Ver os kits escolares ↓</button><div class="modelos">' +
-      MODELOS.map(function (m) {
-        return '<article class="modelo' + (estado.modelo === m.id ? " sel" : "") + '"><h3>' + esc(m.nome) + '</h3><div class="res">' + m.total + " etiquetas · " + m.tamanhos + (m.tamanhos === 1 ? " tamanho" : " tamanhos") + '</div>' +
-          '<button class="exemplo" type="button" data-zoom="' + esc(m.img) + '" aria-label="Ampliar exemplo da ' + esc(m.nome) + '"><img src="' + esc(m.img) + '" alt="Exemplo da ' + esc(m.nome) + '" loading="lazy" /><span class="lupa">🔍 ampliar</span></button><p class="leg">Exemplo ilustrativo de como a cartela fica (nome e tema são só de exemplo)</p><div class="diag">' + diagHtml(m) + "</div>" +
-          '<div class="preco-linha"><div class="preco">' + brl(precoDe(m)) + " <small>cada cartela</small></div></div>" +
-          '<button class="btn" type="button" data-modelo="' + m.id + '">Escolher este modelo</button></article>';
-      }).join("") + '</div><div class="obs">Não alteramos tamanhos e quantidades das cartelas.</div>' +
-      '<h2 class="tit kits" id="kits">Kits escolares</h2><p class="sub">Cartela de etiquetas + itens personalizados, tudo com o mesmo nome e tema.</p><div class="modelos">' +
-      KITS.map(function (m) {
-        return '<article class="modelo' + (estado.modelo === m.id ? " sel" : "") + '"><h3>' + esc(m.nome) + '</h3><div class="res">' + (m.extras.length + 1) + " itens personalizados</div>" +
-          '<button class="exemplo" type="button" data-zoom="' + esc(m.img) + '" aria-label="Ampliar exemplo do ' + esc(m.nome) + '"><img src="' + esc(m.img) + '" alt="Exemplo do ' + esc(m.nome) + '" loading="lazy" /><span class="lupa">🔍 ampliar</span></button><p class="leg">Exemplo ilustrativo (nome e tema são só de exemplo)</p>' + compHtml(m) +
-          '<div class="preco-linha"><div class="preco">' + brl(precoDe(m)) + " <small>cada kit</small></div></div>" +
-          '<button class="btn" type="button" data-modelo="' + m.id + '">Escolher este kit</button></article>';
-      }).join("") + "</div>";
+    estado.passo = 1; barra(false); $("hero").classList.remove("mini");
+    var aba = estado.aba === "kits" ? "kits" : "cartelas";
+    var lista = aba === "kits" ? KITS : MODELOS;
+    var min = function (l) { return Math.min.apply(null, l.map(precoDe)); };
+    $("app").innerHTML = '<h2 class="tit">1. O que você quer?</h2>' +
+      '<div class="abas" role="tablist"><button class="aba' + (aba === "cartelas" ? " on" : "") + '" type="button" data-aba="cartelas" role="tab">Cartelas de etiquetas<small>a partir de ' + brl(min(MODELOS)) + '</small></button>' +
+      '<button class="aba' + (aba === "kits" ? " on" : "") + '" type="button" data-aba="kits" role="tab">🎒 Kits escolares<small>a partir de ' + brl(min(KITS)) + "</small></button></div>" +
+      '<div class="modelos">' + lista.map(cartaoModelo).join("") + "</div>";
     renderPassos(); window.scrollTo({ top: 0 });
   }
 
@@ -381,7 +406,7 @@
     return estado.etq.temas.filter(function (t) { return (estado.cat === "Todos" || catsDe(t).indexOf(estado.cat) >= 0) && (!q || t.nome.toLowerCase().indexOf(q) >= 0); });
   }
   function viewTemas() {
-    estado.passo = 2; var m = modeloPor(estado.modelo);
+    estado.passo = 2; var m = modeloPor(estado.modelo); $("hero").classList.add("mini");
     if (!m) return viewModelos();
     var cats = categoriasTema();
     $("app").innerHTML = '<button class="voltar" type="button" id="vMod">← Trocar ' + (m.kit ? "kit" : "modelo") + "</button>" +
@@ -403,13 +428,15 @@
   function barraTema() {
     var t = temaPor(estado.tema);
     if (!t) return barra(false);
-    $("barraInfo").textContent = "Tema: " + t.nome; $("barraBtn").textContent = "Continuar →"; barra(true);
+    var m = modeloPor(estado.modelo);
+    $("barraInfo").innerHTML = esc(t.nome) + (m ? ' · <span class="pr">' + (t.perso ? "valor a combinar" : brl(precoDe(m))) + "</span>" : "");
+    $("barraBtn").textContent = "Continuar →"; $("barraBtn").className = "btn"; barra(true);
   }
 
   // ---------- passo 3: finalizar ----------
   function totalPedido() { var s = 0, ok = true; estado.pedido.forEach(function (i) { var m = modeloPor(i.modelo); if (m) s += precoDe(m) * i.qtd; else ok = false; }); return ok ? s : null; }
   function viewFinal() {
-    estado.passo = 3; barra(false);
+    estado.passo = 3; barra(false); $("hero").classList.add("mini");
     var m = modeloPor(estado.modelo), t = temaPor(estado.tema);
     if (!m || !t) return viewTemas();
     $("app").innerHTML = '<button class="voltar" type="button" id="vTema">← Trocar tema</button><h2 class="tit">3. Finalizar</h2><p class="sub">Confira, adicione o nome se quiser e envie o pedido pelo WhatsApp.</p>' +
@@ -421,13 +448,11 @@
       '<label class="f">Observação (opcional)<textarea id="fObs" rows="2" maxlength="300" placeholder="Turma, escola, algum detalhe…">' + esc(estado.obs) + "</textarea></label>" +
       '<div class="acoes"><button class="btn sec" type="button" id="addOutro">+ Adicionar à lista e escolher outra cartela ou kit</button></div></div>' +
       '<div class="caixa"><b style="font-size:16px">Seu pedido</b><div class="lista-ped" id="listaPed" style="margin-top:10px"></div><div class="total" id="totalBox"></div>' +
-      '<div class="aviso-pg"><b>Importante:</b> a produção do pedido começa somente após o pagamento. Combinamos o pagamento e a entrega pelo WhatsApp, logo depois que você enviar.</div>' +
+      '<div class="aviso-pg">A produção começa depois do pagamento, combinado pelo WhatsApp.</div>' +
       '<div class="dois"><label class="f">Seu nome completo *<input type="text" id="fCliente" maxlength="70" placeholder="Nome e sobrenome de quem faz o pedido" value="' + esc(estado.cliente) + '"></label>' +
       '<label class="f">Seu WhatsApp *<input type="tel" id="fFone" maxlength="20" placeholder="(19) 99999-9999" value="' + esc(estado.fone) + '"></label></div>' +
-      '<label class="f" style="margin-top:10px">CPF (opcional)<input type="text" id="fCpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" value="' + esc(estado.cpf) + '"></label>' +
-      '<p class="nota" style="margin-top:4px">Usamos o CPF apenas para identificar o seu pedido na hora da retirada.</p>' +
+      '<label class="f" style="margin-top:10px">CPF (opcional, para a retirada)<input type="text" id="fCpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" value="' + esc(estado.cpf) + '"></label>' +
       '<div style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden" aria-hidden="true"><label>Não preencha este campo<input type="text" id="fSite" name="site" tabindex="-1" autocomplete="off"></label></div>' +
-      '<p class="nota" style="margin-top:12px">Ao enviar, o pedido fica registrado com a nossa equipe e você finaliza pelo WhatsApp.</p>' +
       '<div class="acoes"><button class="btn wa" type="button" id="enviar">Enviar pedido</button></div></div></div>';
     renderPassos(); renderLista(); window.scrollTo({ top: 0 });
   }
@@ -444,6 +469,8 @@
     var s = 0, temPerso = false; l.forEach(function (i) { var pr = precoItem(i); if (pr == null) temPerso = true; else s += pr * i.qtd; });
     var soPerso = temPerso && s === 0;
     $("totalBox").innerHTML = "<span>Total</span><span>" + (soPerso ? "a combinar" : brl(s)) + "</span>" + (temPerso && !soPerso ? '<div class="nota" style="flex-basis:100%;text-align:right;font-weight:600;margin-top:4px">+ tema personalizado (valor a combinar)</div>' : "");
+    // total sempre à vista embaixo, com o botão de enviar
+    if (estado.passo === 3) { $("barraInfo").innerHTML = 'Total: <span class="pr">' + (soPerso ? "a combinar" : brl(s)) + "</span>"; $("barraBtn").textContent = "Enviar pedido"; $("barraBtn").className = "btn wa"; barra(true); }
   }
   function mensagem() {
     var l = listaCompleta(), nome = estado.loja.nome || "Vip Gráfica", s = 0, perso = false;
@@ -538,9 +565,9 @@
     if ((v = t.getAttribute("data-cat"))) { estado.cat = v; var cs = document.querySelectorAll("#chips .chip"); for (var i = 0; i < cs.length; i++) cs[i].classList[cs[i].getAttribute("data-cat") === v ? "add" : "remove"]("on"); return renderTemas(); }
     if ((v = t.getAttribute("data-tema"))) { estado.tema = v; renderTemas(); return barraTema(); }
     if ((v = t.getAttribute("data-rem"))) { estado.pedido.splice(Number(v), 1); lsSet(LS, estado.pedido); renderPassos(); return renderLista(); }
-    if (t.id === "barraBtn") return viewFinal();
+    if (t.id === "barraBtn") return estado.passo === 3 ? enviar() : viewFinal();
     if (t.id === "vMod") return viewModelos();
-    if (t.id === "irKits") { var k = $("kits"); if (k) k.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    if ((v = t.getAttribute("data-aba"))) { estado.aba = v; return viewModelos(); }
     if (t.id === "vTema") return viewTemas();
     if (t.id === "mais") { estado.qtd = Math.min(50, estado.qtd + 1); $("qv").textContent = estado.qtd; return renderLista(); }
     if (t.id === "menos") { estado.qtd = Math.max(1, estado.qtd - 1); $("qv").textContent = estado.qtd; return renderLista(); }
