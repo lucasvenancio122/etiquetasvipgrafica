@@ -104,8 +104,10 @@
   /* cartão: nome e preço no topo */
   .cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
   .cab .res { margin: 3px 0 0; }
-  .tag-preco { flex: none; background: #FFF1EF; color: var(--brand); border: 1px solid #F8C9C4; border-radius: 12px; padding: 6px 10px; font-weight: 900; font-size: 20px; line-height: 1.05; text-align: right; white-space: nowrap; }
-  .tag-preco small { display: block; font-size: 11px; font-weight: 700; color: #B2433B; }
+  .tag-preco { flex: none; background: var(--ink); color: #fff; border-radius: 14px; padding: 8px 13px 7px; font-weight: 900; font-size: 25px; line-height: 1; text-align: center; white-space: nowrap; box-shadow: 0 6px 16px rgba(16,28,63,.30); letter-spacing: -.3px; }
+  .tag-preco small { display: block; font-size: 11.5px; font-weight: 700; color: rgba(255,255,255,.9); margin-top: 3px; letter-spacing: 0; }
+  .aba small b { font-weight: 900; color: var(--brand); font-size: 13px; }
+  .aba.on small b { color: #FFC800; }
   .exemplo img { max-height: 300px; object-fit: contain; margin: 0 auto; }
   details.tam { border: 1px solid var(--line); border-radius: 12px; background: #F7F9FE; margin: 4px 0 12px; }
   details.tam summary { cursor: pointer; padding: 10px 12px; font-weight: 700; font-size: 13.5px; color: var(--ink-2); list-style: none; display: flex; justify-content: space-between; }
@@ -397,8 +399,8 @@
     var lista = aba === "kits" ? KITS : MODELOS;
     var min = function (l) { return Math.min.apply(null, l.map(precoDe)); };
     $("app").innerHTML = '<h2 class="tit">1. O que você quer?</h2>' +
-      '<div class="abas" role="tablist"><button class="aba' + (aba === "cartelas" ? " on" : "") + '" type="button" data-aba="cartelas" role="tab">Cartelas de etiquetas<small>a partir de ' + brl(min(MODELOS)) + '</small></button>' +
-      '<button class="aba' + (aba === "kits" ? " on" : "") + '" type="button" data-aba="kits" role="tab">🎒 Kits escolares<small>a partir de ' + brl(min(KITS)) + "</small></button></div>" +
+      '<div class="abas" role="tablist"><button class="aba' + (aba === "cartelas" ? " on" : "") + '" type="button" data-aba="cartelas" role="tab">Cartelas de etiquetas<small>a partir de <b>' + brl(min(MODELOS)) + '</b></small></button>' +
+      '<button class="aba' + (aba === "kits" ? " on" : "") + '" type="button" data-aba="kits" role="tab">Kits escolares<small>a partir de <b>' + brl(min(KITS)) + "</b></small></button></div>" +
       '<div class="modelos">' + lista.map(cartaoModelo).join("") + "</div>";
     renderPassos(); window.scrollTo({ top: 0 });
   }
