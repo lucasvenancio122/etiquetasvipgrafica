@@ -210,7 +210,7 @@
   function anterior(p) { var i = etapaIdx(p.status); if (p.status === "producao" && !precisaArte(p)) return "novo"; return i > 0 ? ETAPAS[i - 1][0] : null; }
   function etapaCor(s) { for (var i = 0; i < ETAPAS.length; i++) if (ETAPAS[i][0] === s) return ETAPAS[i][2]; return "#6B7385"; }
   function etapaIdx(s) { for (var i = 0; i < ETAPAS.length; i++) if (ETAPAS[i][0] === s) return i; return 0; }
-  var st = { sessao: null, usuario: "", admin: false, pedidos: [], pdfs: {}, filtro: "ativos", busca: "", rapido: "", timer: null, modo: "quadro", selecao: {}, etapa: null, det: null, vendedoras: [], total: null };
+  var st = { sessao: null, usuario: "", setor: "", admin: false, pedidos: [], pdfs: {}, filtro: "ativos", busca: "", rapido: "", timer: null, modo: "quadro", selecao: {}, etapa: null, det: null, vendedoras: [], total: null };
   (function () { var m = /[?&]etapa=([a-z]+)/.exec(location.search); if (m && ["novo","arte","producao","expedicao","entregue"].indexOf(m[1]) >= 0) st.etapa = m[1]; })();
   try { st.modo = localStorage.getItem("etiquetas:modo") || "quadro"; } catch (e) {}
   var $ = function (id) { return document.getElementById(id); };
@@ -273,6 +273,9 @@
       if (typeof v === "string") { try { v = JSON.parse(v); } catch (e) { v = null; } }
       if (!Array.isArray(v)) return;
       var eu = String(st.usuario || "").toLowerCase();
+      // setor de quem está logado: a via da produção (que marca como impressa) só aparece para a produção;
+      // o balcão imprime a via do cliente, que não marca nada
+      v.forEach(function (u) { if (u && String(u.username || "").toLowerCase() === eu) st.setor = String(u.setor || ""); });
       var nomeia = function (u) { return { u: String(u.username), n: String(u.name || u.username) }; };
       var temUser = function (u) { return u && u.username; };
       // só quem atende no comercial entra na lista — quem é da produção não pode ser marcado como vendedora
@@ -413,7 +416,7 @@
       return fetch(SUPABASE_URL + "/rest/v1/" + caminho, { method: metodo, headers: { apikey: KEY, Authorization: "Bearer " + t, "Content-Type": "application/json", Prefer: "return=representation" }, body: corpo ? JSON.stringify(corpo) : undefined });
     }).then(function (r) { if (!r.ok) throw new Error("Erro " + r.status); return r.json(); });
   }
-  function sair() { st.sessao = null; clearInterval(st.timer); try { sessionStorage.removeItem(SESSAO_KEY); } catch (e) {} $("telaApp").classList.add("oculta"); $("telaLogin").classList.remove("oculta"); $("lPass").value = ""; }
+  function sair() { st.sessao = null; st.setor = ""; clearInterval(st.timer); try { sessionStorage.removeItem(SESSAO_KEY); } catch (e) {} $("telaApp").classList.add("oculta"); $("telaLogin").classList.remove("oculta"); $("lPass").value = ""; }
   function entrar() {
     $("telaLogin").classList.add("oculta"); $("telaApp").classList.remove("oculta"); $("quem").textContent = st.usuario;
     if (st.etapa) { $("modos").classList.add("oculta"); document.title = etapaNome(st.etapa) + " · Pedidos de etiquetas"; }
@@ -621,9 +624,12 @@
   }
   // ---- vias impressas ----
   function jaImpressa(p) { return !!p.impressa_em; }
+  function ehProducao() { return st.setor === "producao"; }
+  var VIA_CLIENTE_TAMBEM = ["bia"];   // fora do balcão, mas também imprime a via do cliente (pedido do Lucas, 18/12)
+  function ehBalcao() { return st.setor === "balcao" || VIA_CLIENTE_TAMBEM.indexOf(String(st.usuario || "").toLowerCase()) >= 0; }
   function pendentesProducao() { return visiveis().filter(function (p) { return p.status === "producao" && !jaImpressa(p); }); }
   function botaoImprimir() {
-    var n = pendentesProducao().length;
+    var n = ehProducao() ? pendentesProducao().length : 0;
     $("acaoImp").innerHTML = n
       ? '<button class="btn p" type="button" id="btImprimir">Imprimir ' + n + (n > 1 ? " vias" : " via") + " da produção</button>"
       : "";
@@ -663,6 +669,10 @@
       botaoImprimir();
       alert("Não consegui montar as vias para impressão. Tente de novo.");
     });
+  }
+  // via do cliente (balcão): imprime sem marcar o pedido como impresso — a via da produção continua na fila
+  function viaCliente(p) {
+    viaCanvas(p, true).then(function (cv) { imprimirCanvases([cv]); }, function () { alert("Não consegui montar a via do cliente. Tente de novo."); });
   }
   function imprimirCanvases(cvs) {
     var ifr = document.createElement("iframe");
@@ -835,7 +845,7 @@
         (p.pagamento === "entrada" ? '<span class="mut">pagou ' + esc(brl(p.valor_pago)) + " de " + esc(brl(p.total)) + "</span>" : "")) +
       linha("Via", jaImpressa(p)
         ? '<span class="av ok">✔ impressa ' + esc(dataBr(p.impressa_em)) + (p.impressa_por ? " · " + esc(p.impressa_por) : "") + "</span>" +
-          '<button class="cp" type="button" data-desimp>tirar a marca</button>'
+          (ehProducao() ? '<button class="cp" type="button" data-desimp>tirar a marca</button>' : "")
         : '<span class="mut">ainda não foi impressa</span>') +
       (p.movido_por ? linha("Última mudança", esc(p.movido_por) + " · " + esc(dataBr(p.atualizado_em))) : "") +
       (precisaArte(p) ? linha("Arte", '<span class="av perso">' + esc(motivoArte(p)) + " · precisa de arte</span>") : "") +
@@ -846,7 +856,8 @@
       '<div class="acoes">' +
       (proxima(p) ? '<button class="btn p" type="button" data-mv="' + esc(proxima(p)) + '">Mandar para ' + esc(etapaNome(proxima(p))) + " ›</button>" : "") +
       (anterior(p) ? '<button class="btn" type="button" data-mv="' + esc(anterior(p)) + '">‹ Voltar para ' + esc(etapaNome(anterior(p))) + "</button>" : "") +
-      '<button class="btn" type="button" data-imp>Imprimir via</button>' +
+      (ehProducao() ? '<button class="btn" type="button" data-imp>Imprimir via</button>' : "") +
+      (ehBalcao() ? '<button class="btn" type="button" data-viacli>Imprimir via do cliente</button>' : "") +
       '<button class="btn" type="button" data-png>Baixar via</button>' +
       (st.admin ? '<button class="btn apaga" type="button" data-del>Excluir pedido</button>' : "") +
       '<button class="btn" type="button" data-fecha style="margin-left:auto">Fechar</button></div></div>';
@@ -858,7 +869,7 @@
     if (cp) { e.preventDefault(); return copiar(cp.getAttribute("data-cp"), cp); }
     if (e.target.closest("[data-fecha]")) return fechaDet();
     if (e.target.id === "det") return fechaDet();
-    if (e.target.id === "btImprimir") return imprimirVias(pendentesProducao());
+    if (e.target.id === "btImprimir") return ehProducao() && imprimirVias(pendentesProducao());
     var lt = e.target.closest("[data-lote]");
     if (lt) return moverVarios(selecionados(), lt.getAttribute("data-lote"));
     if (e.target.closest("[data-lote-limpa]")) { st.selecao = {}; return render(); }
@@ -884,8 +895,9 @@
     var mv = e.target.closest("[data-mv]");
     if (mv) return mover(p, mv.getAttribute("data-mv"));
     if (e.target.closest("[data-del]")) return excluir(p);
-    if (e.target.closest("[data-imp]")) return imprimirVias([p]);
-    if (e.target.closest("[data-desimp]")) return desmarcarImpressa(p);
+    if (e.target.closest("[data-imp]")) return ehProducao() && imprimirVias([p]);
+    if (e.target.closest("[data-desimp]")) return ehProducao() && desmarcarImpressa(p);
+    if (e.target.closest("[data-viacli]")) return viaCliente(p);
     if (e.target.closest("[data-png]")) return baixarPng(p);
     var bp = e.target.closest("[data-pdf]");
     if (bp) return baixarPdf(p, Number(bp.getAttribute("data-pdf")), bp);
@@ -936,16 +948,16 @@
       cv.toBlob(function (b) { var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "via-" + p.codigo + ".png"; document.body.appendChild(a); a.click(); a.remove(); }, "image/png");
     });
   }
-  function viaCanvas(p) {
+  function viaCanvas(p, cliente) {
     var itens = p.itens || [];
     var fontes = (document.fonts && document.fonts.load) ? Promise.all([document.fonts.load("800 30px Inter"), document.fonts.load("700 30px Rowdies")]).catch(function () {}) : Promise.resolve();
     return Promise.all([fontes].concat(itens.map(function (i) { return carregarImg(imgSeg(i.foto)); }))).then(function (r) {
       var imgs = r.slice(1), W = 1080, P = 48, cv = document.createElement("canvas"), ctx = cv.getContext("2d");
       cv.width = W; ctx.font = "600 24px Inter, sans-serif";
       var alt = itens.map(function (i) { return Math.max(250, 70 + (4 + (i.obs ? quebra(ctx, "Obs: " + i.obs, 520).length : 0) + (i.descricao ? quebra(ctx, "Personalizado: " + i.descricao, 520).length : 0) + (temKit(i) ? quebra(ctx, "Kit: " + i.extras.join(", "), 520).length : 0) + (i.corGarrafa ? 1 : 0)) * 38 + 24); });
-      var temPerso = itens.some(function (i) { return i.acombinar; }), H = 330 + alt.reduce(function (a, b) { return a + b + 20; }, 0) + (temPerso ? 160 : 100) + (p.pagamento ? 48 : 0); cv.height = H;
+      var temPerso = itens.some(function (i) { return i.acombinar; }), H = 330 + alt.reduce(function (a, b) { return a + b + 20; }, 0) + (temPerso ? 160 : 100) + (p.pagamento ? 48 : 0) + (cliente ? 60 : 0) + 24; cv.height = H;
       ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H); ctx.fillStyle = "#D6231A"; ctx.fillRect(0, 0, W, 110);
-      ctx.fillStyle = "#fff"; ctx.font = "700 40px Rowdies, Inter, sans-serif"; ctx.fillText("VIA DO PEDIDO", P, 66); ctx.font = "700 24px Inter, sans-serif"; ctx.fillText("Etiquetas escolares · vinil", P, 94);
+      ctx.fillStyle = "#fff"; ctx.font = "700 40px Rowdies, Inter, sans-serif"; ctx.fillText(cliente ? "VIA DO CLIENTE" : "VIA DO PEDIDO", P, 66); ctx.font = "700 24px Inter, sans-serif"; ctx.fillText("Etiquetas escolares · vinil", P, 94);
       ctx.textAlign = "right"; ctx.font = "800 34px Inter, sans-serif"; ctx.fillText(p.codigo, W - P, 62); ctx.font = "600 22px Inter, sans-serif"; ctx.fillText("Vip Gráfica", W - P, 94); ctx.textAlign = "left";
       ctx.fillStyle = "#101C3F"; ctx.font = "800 30px Inter, sans-serif"; ctx.fillText("Cliente: " + p.cliente, P, 168);
       ctx.font = "600 24px Inter, sans-serif"; ctx.fillStyle = "#3B4560"; ctx.fillText("Telefone: " + (foneBr(p.telefone) || "—") + (p.cpf ? "   ·   CPF: " + cpfBr(p.cpf) : ""), P, 206); ctx.fillText("Data: " + dataBr(p.criado_em), P, 242);
@@ -967,14 +979,16 @@
         y += h + 20;
       });
       ctx.fillStyle = "#101C3F"; rr(ctx, P, y, W - 2 * P, 84, 16); ctx.fill(); ctx.fillStyle = "#fff"; ctx.font = "700 28px Inter, sans-serif"; ctx.fillText("TOTAL DO PEDIDO", P + 28, y + 52); ctx.textAlign = "right"; ctx.font = "800 40px Inter, sans-serif"; ctx.fillText(totalTxt(p), W - P - 28, y + 56); ctx.textAlign = "left";
-      var yn = y + 100;
+      var yn = y + 124;
       if (temPerso) { ctx.fillStyle = "#D6231A"; ctx.font = "700 24px Inter, sans-serif"; ctx.fillText("+ tema personalizado: valor a combinar com a cliente", P, yn); yn += 42; }
       if (p.pagamento) {
         ctx.font = "800 28px Inter, sans-serif";
         if (p.pagamento === "pago") { ctx.fillStyle = "#0F6B36"; ctx.fillText("✔ PEDIDO PAGO", P, yn); }
         else if (p.pagamento === "retirada") { ctx.fillStyle = "#D6231A"; ctx.fillText("RECEBER NA RETIRADA" + (Number(p.total) > 0 ? ": " + brl(p.total) : ""), P, yn); }
         else { ctx.fillStyle = "#D6231A"; ctx.fillText("ENTRADA " + brl(p.valor_pago) + "  ·  FALTA RECEBER " + brl(faltaPagar(p)), P, yn); }
+        yn += 48;
       }
+      if (cliente) { ctx.fillStyle = "#3B4560"; ctx.font = "600 24px Inter, sans-serif"; ctx.fillText("Guarde esta via e apresente o código " + p.codigo + " na retirada.", P, yn + 4); }
       return cv;
     });
   }
