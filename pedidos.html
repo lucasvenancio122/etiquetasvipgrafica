@@ -625,7 +625,8 @@
   // ---- vias impressas ----
   function jaImpressa(p) { return !!p.impressa_em; }
   function ehProducao() { return st.setor === "producao"; }
-  function ehBalcao() { return st.setor === "balcao"; }
+  var VIA_CLIENTE_TAMBEM = ["bia"];   // fora do balcão, mas também imprime a via do cliente (pedido do Lucas, 18/12)
+  function ehBalcao() { return st.setor === "balcao" || VIA_CLIENTE_TAMBEM.indexOf(String(st.usuario || "").toLowerCase()) >= 0; }
   function pendentesProducao() { return visiveis().filter(function (p) { return p.status === "producao" && !jaImpressa(p); }); }
   function botaoImprimir() {
     var n = ehProducao() ? pendentesProducao().length : 0;
