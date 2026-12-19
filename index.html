@@ -56,6 +56,19 @@
   @media (max-width: 640px) { .hero { padding: 16px 16px; margin-top: 14px; } .hero h1 { font-size: 22px; } .hero p { font-size: 14px; } .hero::after { width: 130px; height: 130px; right: -40px; top: -50px; } }
   .hero.mini { display: none; }
 
+  .chamada { margin-top: 14px; background: #FFC800; border-radius: var(--radius); padding: 18px 22px; display: flex; align-items: center; gap: 18px; box-shadow: var(--shadow); position: relative; overflow: hidden; border: 3px solid var(--ink); }
+  .chamada::before { content: ""; position: absolute; left: -30px; bottom: -40px; width: 120px; height: 120px; border-radius: 50%; background: rgba(229,51,43,.18); }
+  .chamada .txt { flex: 1; min-width: 0; position: relative; z-index: 1; }
+  .chamada h2 { font-family: var(--display); font-size: 26px; line-height: 1.1; margin: 0 0 4px; color: var(--ink); }
+  .chamada p { margin: 0; color: #3b2f00; font-weight: 600; font-size: 15.5px; }
+  .chamada .cta { position: relative; z-index: 1; flex-shrink: 0; display: inline-flex; align-items: center; gap: 8px; background: var(--brand); color: #fff; border: 0; border-radius: 999px; padding: 14px 26px; font-weight: 800; font-size: 16px; text-decoration: none; box-shadow: 0 6px 16px rgba(229,51,43,.35); animation: pulsa 1.8s ease-in-out infinite; transition: background .2s; }
+  .chamada .cta:hover { background: var(--brand-dark); }
+  @keyframes pulsa { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+  @media (prefers-reduced-motion: reduce) { .chamada .cta { animation: none; } }
+  @media (max-width: 640px) { .chamada { flex-direction: column; align-items: stretch; text-align: center; padding: 16px 14px; gap: 12px; } .chamada h2 { font-size: 21px; } .chamada p { font-size: 14px; } .chamada .cta { justify-content: center; padding: 13px 18px; font-size: 15.5px; } }
+  .hero.mini + .chamada { display: none; }
+  #passos { scroll-margin-top: 90px; }
+
   .passos { display: flex; gap: 8px; margin: 22px 0 6px; }
   .passo { flex: 1; display: flex; align-items: center; gap: 9px; padding: 10px 12px; border-radius: 12px; background: #fff; border: 1px solid var(--line); font-weight: 700; font-size: 13.5px; color: var(--grey); }
   .passo b { width: 26px; height: 26px; border-radius: 50%; background: var(--line); color: var(--ink-2); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; flex: none; }
@@ -231,7 +244,15 @@
     <span class="selo">Folha de vinil · resistente à água</span>
   </section>
 
-  <nav class="passos" aria-label="Passos do pedido">
+  <section class="chamada" id="chamada" aria-label="Faça seu pedido">
+    <div class="txt">
+      <h2>Volta às aulas chegando! 🎒</h2>
+      <p>Faça seu pedido agora e receba antes do primeiro dia de aula.</p>
+    </div>
+    <a class="cta" href="#passos" id="chamadaBtn">Fazer meu pedido 👉</a>
+  </section>
+
+  <nav class="passos" id="passos" aria-label="Passos do pedido">
     <div class="passo" id="p1"><b>1</b><span>Modelo</span></div>
     <div class="passo" id="p2"><b>2</b><span>Tema</span></div>
     <div class="passo" id="p3"><b>3</b><span>Finalizar</span></div>
