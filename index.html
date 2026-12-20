@@ -56,6 +56,32 @@
   @media (max-width: 640px) { .hero { padding: 16px 16px; margin-top: 14px; } .hero h1 { font-size: 22px; } .hero p { font-size: 14px; } .hero::after { width: 130px; height: 130px; right: -40px; top: -50px; } }
   .hero.mini { display: none; }
 
+  .chamada { margin-top: 22px; background: #FFC800; border-radius: var(--radius); padding: 18px 22px; display: flex; align-items: center; gap: 18px; box-shadow: var(--shadow); position: relative; overflow: hidden; border: 3px solid var(--ink); }
+  .chamada::before { content: ""; position: absolute; left: -30px; bottom: -40px; width: 120px; height: 120px; border-radius: 50%; background: rgba(229,51,43,.18); }
+  .chamada .txt { flex: 1; min-width: 0; position: relative; z-index: 1; }
+  .chamada h1 { font-family: var(--display); font-size: 26px; line-height: 1.1; margin: 0 0 4px; color: var(--ink); }
+  .chamada p { margin: 0; color: #3b2f00; font-weight: 600; font-size: 15.5px; }
+  .chamada .cta { position: relative; z-index: 1; flex-shrink: 0; display: inline-flex; align-items: center; gap: 8px; background: var(--brand); color: #fff; border: 0; border-radius: 999px; padding: 14px 26px; font-weight: 800; font-size: 16px; text-decoration: none; box-shadow: 0 6px 16px rgba(229,51,43,.35); animation: pulsa 1.8s ease-in-out infinite; transition: background .2s; }
+  .chamada .cta:hover { background: var(--brand-dark); }
+  @keyframes pulsa { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+  @media (prefers-reduced-motion: reduce) { .chamada .cta { animation: none; } }
+  .chamada { animation: entra .6s ease-out both; }
+  .chamada .fotos { position: relative; z-index: 1; flex-shrink: 0; width: 290px; height: 200px; }
+  .chamada .et { position: absolute; top: 20px; left: 50%; width: 116px; margin-left: -58px; background: #fff; border-radius: 6px; overflow: hidden; box-shadow: 0 8px 18px rgba(16,28,63,.25); animation: flutua 3.4s ease-in-out infinite; }
+  .chamada .et img { width: 100%; height: auto; }
+  .chamada .et img + img { position: absolute; inset: 0; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s; }
+  .chamada .et.troca img + img { opacity: 1; }
+  .chamada .et.e1 { left: 21%; --r: -12deg; animation-delay: -1.1s; }
+  .chamada .et.e3 { left: 79%; --r: 12deg; animation-delay: -2.2s; }
+  .chamada .et.e2 { --r: 0deg; top: 2px; width: 136px; margin-left: -68px; z-index: 2; }
+  @keyframes flutua { 0%, 100% { transform: rotate(var(--r)) translateY(0); } 50% { transform: rotate(var(--r)) translateY(-9px); } }
+  @keyframes entra { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .chamada, .chamada .et { animation: none; } }
+  @media (max-width: 860px) { .chamada { flex-direction: column; align-items: stretch; text-align: center; } .chamada .fotos { width: 100%; max-width: 300px; margin: 0 auto; } .chamada .cta { justify-content: center; } }
+  @media (max-width: 640px) { .chamada { padding: 16px 14px; gap: 10px; } .chamada h1 { font-size: 21px; } .chamada p { font-size: 14px; } .chamada .cta { padding: 13px 18px; font-size: 15.5px; } .chamada .fotos { height: 170px; } .chamada .et { width: 96px; margin-left: -48px; top: 18px; } .chamada .et.e2 { width: 114px; margin-left: -57px; top: 4px; } }
+  .chamada.mini { display: none; }
+  #passos { scroll-margin-top: 90px; }
+
   .passos { display: flex; gap: 8px; margin: 22px 0 6px; }
   .passo { flex: 1; display: flex; align-items: center; gap: 9px; padding: 10px 12px; border-radius: 12px; background: #fff; border: 1px solid var(--line); font-weight: 700; font-size: 13.5px; color: var(--grey); }
   .passo b { width: 26px; height: 26px; border-radius: 50%; background: var(--line); color: var(--ink-2); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; flex: none; }
@@ -225,13 +251,43 @@
 </header>
 
 <main class="wrap">
-  <section class="hero" id="hero">
-    <h1>Etiquetas escolares</h1>
-    <p>Escolha a cartela ou o kit, o tema e o nome. Você finaliza pelo WhatsApp.</p>
-    <span class="selo">Folha de vinil · resistente à água</span>
+  <section class="chamada" id="hero" aria-label="Faça seu pedido">
+    <div class="txt">
+      <h1>Volta às aulas chegando!</h1>
+      <p>Faça seu pedido agora e receba antes do primeiro dia de aula.</p>
+    </div>
+    <div class="fotos" aria-hidden="true">
+      <div class="et e1"><img src="banner/dinossauro-a3-2.jpg" alt="" width="300" height="435" /><img src="banner/dinossauro-a3-2.jpg" alt="" /></div>
+      <div class="et e3"><img src="banner/dinossauro-kit.jpg" alt="" width="300" height="300" /><img src="banner/dinossauro-kit.jpg" alt="" /></div>
+      <div class="et e2"><img src="banner/dinossauro-a3-1.jpg" alt="" width="300" height="437" /><img src="banner/dinossauro-a3-1.jpg" alt="" /></div>
+    </div>
+    <a class="cta" href="#passos" id="chamadaBtn">Fazer meu pedido 👉</a>
   </section>
+  <script>
+  (function () {
+    try {
+      var temas = ["dinossauro", "safari", "capivara", "frozen", "homem-aranha", "patrulha-canina", "minecraft", "moana"];
+      var sec = document.getElementById("hero"); if (!sec || !window.Promise) return;
+      if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      var slots = [["e1", "a3-2"], ["e2", "a3-1"], ["e3", "kit"]].map(function (s) { var el = sec.querySelector(".et." + s[0]); return { el: el, a: el.children[0], b: el.children[1], k: s[1] }; });
+      var i = 0, ocupado = false;
+      function url(n, k) { return "banner/" + n + "-" + k + ".jpg"; }
+      function carrega(src) { return new Promise(function (r) { var im = new Image(); im.onload = im.onerror = function () { r(); }; im.src = src; }); }
+      function passo() {
+        if (ocupado || document.hidden || sec.classList.contains("mini")) return;
+        ocupado = true; var n = temas[(i + 1) % temas.length];
+        Promise.all(slots.map(function (s) { return carrega(url(n, s.k)); })).then(function () {
+          i = (i + 1) % temas.length;
+          slots.forEach(function (s) { s.b.src = url(n, s.k); s.el.classList.add("troca"); });
+          setTimeout(function () { slots.forEach(function (s) { s.a.src = s.b.src; s.el.classList.remove("troca"); }); ocupado = false; }, 700);
+        });
+      }
+      setInterval(passo, 3200);
+    } catch (e) {}
+  })();
+  </script>
 
-  <nav class="passos" aria-label="Passos do pedido">
+  <nav class="passos" id="passos" aria-label="Passos do pedido">
     <div class="passo" id="p1"><b>1</b><span>Modelo</span></div>
     <div class="passo" id="p2"><b>2</b><span>Tema</span></div>
     <div class="passo" id="p3"><b>3</b><span>Finalizar</span></div>
