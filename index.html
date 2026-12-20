@@ -67,8 +67,10 @@
   @media (prefers-reduced-motion: reduce) { .chamada .cta { animation: none; } }
   .chamada { animation: entra .6s ease-out both; }
   .chamada .fotos { position: relative; z-index: 1; flex-shrink: 0; width: 290px; height: 200px; }
-  .chamada .et { position: absolute; top: 20px; left: 50%; width: 116px; margin-left: -58px; background: #fff; border-radius: 8px; padding: 2px; box-shadow: 0 8px 18px rgba(16,28,63,.25); animation: flutua 3.4s ease-in-out infinite; }
-  .chamada .et img { width: 100%; height: auto; border-radius: 6px; }
+  .chamada .et { position: absolute; top: 20px; left: 50%; width: 116px; margin-left: -58px; background: #fff; border-radius: 6px; overflow: hidden; box-shadow: 0 8px 18px rgba(16,28,63,.25); animation: flutua 3.4s ease-in-out infinite; }
+  .chamada .et img { width: 100%; height: auto; }
+  .chamada .et img + img { position: absolute; inset: 0; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s; }
+  .chamada .et.troca img + img { opacity: 1; }
   .chamada .et.e1 { left: 21%; --r: -12deg; animation-delay: -1.1s; }
   .chamada .et.e3 { left: 79%; --r: 12deg; animation-delay: -2.2s; }
   .chamada .et.e2 { --r: 0deg; top: 2px; width: 136px; margin-left: -68px; z-index: 2; }
@@ -255,12 +257,35 @@
       <p>Faça seu pedido agora e receba antes do primeiro dia de aula.</p>
     </div>
     <div class="fotos" aria-hidden="true">
-      <div class="et e1"><img src="banner/cartela-a3-2.jpg" alt="" width="360" height="466" /></div>
-      <div class="et e3"><img src="banner/cartela-a4.jpg" alt="" width="360" height="512" /></div>
-      <div class="et e2"><img src="banner/cartela-a3-1.jpg" alt="" width="360" height="483" /></div>
+      <div class="et e1"><img src="banner/dinossauro-a3-2.jpg" alt="" width="300" height="435" /><img src="banner/dinossauro-a3-2.jpg" alt="" /></div>
+      <div class="et e3"><img src="banner/dinossauro-kit.jpg" alt="" width="300" height="300" /><img src="banner/dinossauro-kit.jpg" alt="" /></div>
+      <div class="et e2"><img src="banner/dinossauro-a3-1.jpg" alt="" width="300" height="437" /><img src="banner/dinossauro-a3-1.jpg" alt="" /></div>
     </div>
     <a class="cta" href="#passos" id="chamadaBtn">Fazer meu pedido 👉</a>
   </section>
+  <script>
+  (function () {
+    try {
+      var temas = ["dinossauro", "safari", "capivara", "frozen", "homem-aranha", "patrulha-canina", "minecraft", "moana"];
+      var sec = document.getElementById("hero"); if (!sec || !window.Promise) return;
+      if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      var slots = [["e1", "a3-2"], ["e2", "a3-1"], ["e3", "kit"]].map(function (s) { var el = sec.querySelector(".et." + s[0]); return { el: el, a: el.children[0], b: el.children[1], k: s[1] }; });
+      var i = 0, ocupado = false;
+      function url(n, k) { return "banner/" + n + "-" + k + ".jpg"; }
+      function carrega(src) { return new Promise(function (r) { var im = new Image(); im.onload = im.onerror = function () { r(); }; im.src = src; }); }
+      function passo() {
+        if (ocupado || document.hidden || sec.classList.contains("mini")) return;
+        ocupado = true; var n = temas[(i + 1) % temas.length];
+        Promise.all(slots.map(function (s) { return carrega(url(n, s.k)); })).then(function () {
+          i = (i + 1) % temas.length;
+          slots.forEach(function (s) { s.b.src = url(n, s.k); s.el.classList.add("troca"); });
+          setTimeout(function () { slots.forEach(function (s) { s.a.src = s.b.src; s.el.classList.remove("troca"); }); ocupado = false; }, 700);
+        });
+      }
+      setInterval(passo, 3200);
+    } catch (e) {}
+  })();
+  </script>
 
   <nav class="passos" id="passos" aria-label="Passos do pedido">
     <div class="passo" id="p1"><b>1</b><span>Modelo</span></div>
