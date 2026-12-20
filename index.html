@@ -66,21 +66,17 @@
   @keyframes pulsa { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
   @media (prefers-reduced-motion: reduce) { .chamada .cta { animation: none; } }
   .chamada { animation: entra .6s ease-out both; }
-  .chamada .fotos { position: relative; z-index: 1; flex-shrink: 0; width: 260px; height: 150px; }
-  .chamada .et { position: absolute; top: 12px; left: 50%; width: 118px; height: 118px; margin-left: -59px; background: #fff; border-radius: 14px; padding: 4px; box-shadow: 0 8px 18px rgba(16,28,63,.25); animation: flutua 3.4s ease-in-out infinite; }
+  .chamada .fotos { position: relative; z-index: 1; flex-shrink: 0; width: 290px; height: 200px; }
+  .chamada .et { position: absolute; top: 20px; left: 50%; width: 116px; height: 164px; margin-left: -58px; background: #fff; border-radius: 10px; padding: 4px; box-shadow: 0 8px 18px rgba(16,28,63,.25); animation: flutua 3.4s ease-in-out infinite; }
   .chamada .et img { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); object-fit: contain; }
   .chamada .et.e1 { left: 21%; --r: -12deg; animation-delay: -1.1s; }
   .chamada .et.e3 { left: 79%; --r: 12deg; animation-delay: -2.2s; }
-  .chamada .et.e2 { --r: 0deg; top: 2px; width: 134px; height: 134px; margin-left: -67px; z-index: 2; }
-  .chamada .et.e2 img { opacity: 0; animation: troca 9s infinite; }
-  .chamada .et.e2 img:nth-child(2) { animation-delay: 3s; }
-  .chamada .et.e2 img:nth-child(3) { animation-delay: 6s; }
+  .chamada .et.e2 { --r: 0deg; top: 2px; width: 136px; height: 192px; margin-left: -68px; z-index: 2; }
   @keyframes flutua { 0%, 100% { transform: rotate(var(--r)) translateY(0); } 50% { transform: rotate(var(--r)) translateY(-9px); } }
-  @keyframes troca { 0% { opacity: 0; transform: scale(.9); } 4%, 30% { opacity: 1; transform: scale(1); } 36%, 100% { opacity: 0; transform: scale(1); } }
   @keyframes entra { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-  @media (prefers-reduced-motion: reduce) { .chamada, .chamada .et, .chamada .et.e2 img { animation: none; } .chamada .et.e2 img:first-child { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .chamada, .chamada .et { animation: none; } }
   @media (max-width: 860px) { .chamada { flex-direction: column; align-items: stretch; text-align: center; } .chamada .fotos { width: 100%; max-width: 300px; margin: 0 auto; } .chamada .cta { justify-content: center; } }
-  @media (max-width: 640px) { .chamada { padding: 16px 14px; gap: 10px; } .chamada h1 { font-size: 21px; } .chamada p { font-size: 14px; } .chamada .cta { padding: 13px 18px; font-size: 15.5px; } .chamada .fotos { height: 122px; } .chamada .et { width: 96px; height: 96px; margin-left: -48px; top: 12px; } .chamada .et.e2 { width: 108px; height: 108px; margin-left: -54px; top: 4px; } }
+  @media (max-width: 640px) { .chamada { padding: 16px 14px; gap: 10px; } .chamada h1 { font-size: 21px; } .chamada p { font-size: 14px; } .chamada .cta { padding: 13px 18px; font-size: 15.5px; } .chamada .fotos { height: 170px; } .chamada .et { width: 96px; height: 136px; margin-left: -48px; top: 18px; } .chamada .et.e2 { width: 114px; height: 161px; margin-left: -57px; top: 4px; } }
   .chamada.mini { display: none; }
   #passos { scroll-margin-top: 90px; }
 
@@ -259,9 +255,9 @@
       <p>Faça seu pedido agora e receba antes do primeiro dia de aula.</p>
     </div>
     <div class="fotos" aria-hidden="true">
-      <div class="et e1"><img src="banner/23-pets.jpg" alt="" width="300" height="300" /></div>
-      <div class="et e3"><img src="banner/07-capivara.jpg" alt="" width="300" height="300" /></div>
-      <div class="et e2"><img src="banner/08-dinossauro.jpg" alt="" width="300" height="300" /><img src="banner/30-unicornio.jpg" alt="" width="300" height="300" /><img src="banner/05-safari.jpg" alt="" width="300" height="300" /></div>
+      <div class="et e1"><img src="modelos/a3-2.jpg" alt="" width="960" height="1358" /></div>
+      <div class="et e3"><img src="modelos/a4.jpg" alt="" width="960" height="1358" /></div>
+      <div class="et e2"><img src="modelos/a3-1.jpg" alt="" width="960" height="1358" /></div>
     </div>
     <a class="cta" href="#passos" id="chamadaBtn">Fazer meu pedido 👉</a>
   </section>
